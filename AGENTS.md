@@ -1,3 +1,75 @@
+# Mise Table (Laravel)
+
+Aplikasi web pemesanan makanan kantin kampus. Pelanggan tanpa akun memesan dari HP, bisa memesan bersama teman dalam satu keranjang grup, membayar bagian masing-masing lewat QRIS (split bill), lalu mengambil makanan di lapak dengan QR kode ambil. Tugas kelompok 5 orang, tenggat 30 November 2026.
+
+## Aturan utama
+
+- Baca `PRD_MISE_TABLE.md` (di root project) sebelum menulis kode. PRD adalah sumber kebenaran untuk skema database, aturan bisnis, struktur folder, dan pembagian halaman.
+- Jangan mengubah nama tabel, kolom, atau route yang sudah ada di PRD.
+- Jika ada hal yang tidak tertulis di PRD, tanyakan dulu. Jangan menebak.
+- Kerjakan hanya halaman milik anggota yang meminta. Jangan mengubah file milik anggota lain.
+- Semua migration dan Model dibuat Anggota 1. Anggota lain hanya memakai. Perubahan skema lewat migration baru setelah disepakati, bukan dengan mengedit migration lama.
+- Package di bagian "Daftar teknologi" PRD (Breeze, midtrans-php, simple-qrcode, intervention/image, html5-qrcode) sudah disetujui. Package lain tetap perlu persetujuan.
+
+## Batas fitur
+
+- Pelanggan bukan `User` dan tidak punya akun. Jangan menambahkan login pelanggan, riwayat pesanan, poin, atau saldo.
+- Hanya `User` dengan peran `penjual` dan `pengelola` yang login (Laravel Breeze).
+- Di luar lingkup: pilihan jam ambil, struk PDF, antar ke kelas, banyak kantin, pengembalian dana otomatis.
+- Metode bayar di aplikasi pelanggan hanya QRIS (Midtrans sandbox). Tunai dan debit hanya di kasir lapak.
+
+## Struktur dan penamaan
+
+- Stack: Laravel, Blade, Tailwind CSS (Vite), Alpine.js, MySQL.
+- Route dipisah per area: `routes/pelanggan.php`, `routes/penjual.php`, `routes/pengelola.php`, dimuat dari `routes/web.php`. Nama route mengikuti area, misalnya `penjual.kasir.store`.
+- Controller per area: `app/Http/Controllers/Pelanggan`, `Penjual`, `Pengelola`, ditambah `MidtransWebhookController`.
+- Logika bisnis ada di `app/Services`, pembayaran di `app/Payments` (interface `MetodePembayaran` dengan `PembayaranQris`, `PembayaranTunai`, `PembayaranDebit`), diskon di `app/Promos` (abstrak `Diskon` dengan `DiskonNominal`, `DiskonPersen`).
+- Controller tipis: validasi di Form Request, logika uang, stok, dan status di Service.
+- Nama class `PascalCase`, method dan variabel `camelCase`, tabel dan kolom `snake_case`.
+- Istilah domain memakai bahasa Indonesia sesuai nama tabel: `Pesanan`, `PesananLapak`, `KeranjangGrup`, `kodeAmbil`.
+- View diberi nama sesuai halaman, misalnya M-05 menjadi `pelanggan/keranjang-grup.blade.php`. Tulis kode halaman di komentar paling atas view.
+- Format kode mengikuti Laravel Pint (lihat aturan Pint di bawah).
+
+## Aturan bisnis penting (detail ada di PRD, bagian "Aturan bisnis")
+
+- Semua logika uang, stok, dan status dijalankan di Service di server, bukan hanya di tampilan.
+- Status per lapak: `menunggu_bayar` → `diterima` → `dimasak` → `siap` → `selesai`. Boleh `batal` dari `menunggu_bayar` atau `diterima`. Status tidak boleh mundur atau melompat, dan hanya diubah lewat `PesananLapak::ubahStatus()`.
+- Stok hanya diubah lewat `Menu::kurangiStok()` dan `Menu::kembalikanStok()`, di dalam transaksi database dengan penguncian baris. Stok tidak boleh minus.
+- Checkout dan kasir berjalan dalam satu transaksi database.
+- Satu pembayaran hanya boleh memakai satu kode promo. `terpakai` bertambah saat pembayaran lunas, bukan saat kode dimasukkan.
+- Keranjang grup: kode undangan 6 karakter (huruf besar dan angka, tanpa O, 0, I, 1), maksimal 10 anggota, otomatis batal setelah 60 menit tanpa checkout.
+- Batas bayar grup bawaan 10 menit (`kantin.batas_bayar_grup_menit`). Bagian anggota yang belum bayar dikeluarkan setelah batas lewat.
+- Pelanggan membuka status, QR, dan rating lewat link bertoken acak, bukan nomor urut. QR kode ambil hanya berisi `kode_ambil` dan sekali pakai.
+- Nama dan nomor lapak hanya disimpan di tabel `lapak`. Semua layar mengambil dari sana.
+- Notifikasi Midtrans wajib diverifikasi dengan signature. Data kartu tidak disimpan.
+
+## Keamanan
+
+- Kunci Midtrans, akun SMTP Brevo, dan password database hanya di `.env`, jangan pernah di-commit.
+- Semua input divalidasi di server. Proteksi CSRF aktif. Gunakan middleware peran (`EnsureRole`) dan Policy per lapak.
+
+## Pembagian halaman
+
+Satu halaman, satu pemilik. Kode halaman lengkap ada di PRD.
+
+- Anggota 1: fondasi, migration, Model, seeder, layout dan komponen Blade, middleware dan Policy, `CheckoutService`, `PesananStatusService`, `KodeGenerator`. Halaman: H-01, H-02, A-01, A-04.
+- Anggota 2: pelanggan jelajah dan pesanan pribadi, `RatingService`. Halaman: M-01, M-02, M-03, M-07, M-08.
+- Anggota 3: pelanggan grup dan pembayaran, `SplitBillService`, `PromoService`, `MidtransWebhookController`, command `CekBatasBayar`. Halaman: M-04, M-05, M-06.
+- Anggota 4: penjual operasional lapak, `KasirService`. Halaman: P-01, P-02, P-03, P-04.
+- Anggota 5: rekap, laporan, struk, promo, pengujian, `StrukService` dan email struk. Halaman: P-05, P-06, A-02, A-03.
+
+## Pengujian
+
+- Unit test untuk split bill, promo, checkout, dan kasir di `tests/Unit` dan `tests/Feature`.
+
+## Git
+
+- Satu branch per halaman atau fitur (`fitur/<nama>`), digabung ke `main` lewat pull request yang dicek minimal satu anggota lain.
+
+## Perintah harian
+
+`php artisan migrate --seed`, `npm run dev`, `php artisan serve`, `php artisan schedule:work`.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
