@@ -1,59 +1,168 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mise Table
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Mise Table merupakan aplikasi pemesanan makanan berbasis website yang dirancang untuk memudahkan mahasiswa dalam memesan makanan di lingkungan kampus tanpa harus mengantre secara langsung. Aplikasi ini juga mendukung pemesanan bersama melalui fitur keranjang grup.
 
-## About Laravel
+Project ini dikembangkan menggunakan **Laravel** sebagai framework utama.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🛠️ Teknologi yang Digunakan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Framework:** Laravel
+- **Bahasa Pemrograman:** PHP
+- **Frontend:** HTML, CSS, JavaScript, Blade
+- **Database:** MySQL
+- **Version Control:** Git & GitHub
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 📁 Struktur Folder Penting
 
-## Learning Laravel
+Berikut beberapa folder dan file yang perlu diperhatikan ketika mengembangkan project:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Folder/File | Fungsi |
+|---|---|
+| `resources/views/` | Tempat menyimpan seluruh file tampilan (halaman website) dengan format `.blade.php`. |
+| `routes/web.php` | Tempat mendaftarkan URL atau route untuk mengakses halaman website. |
+| `app/Http/Controllers/` | Tempat menyimpan controller yang mengatur proses dan logika aplikasi. |
+| `app/Models/` | Tempat menyimpan model untuk menghubungkan aplikasi dengan tabel database. |
+| `database/migrations/` | Tempat menyimpan file untuk membuat atau mengubah struktur tabel database. |
+| `public/` | Tempat menyimpan file publik seperti gambar, CSS, JavaScript, dan aset lainnya. |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 📝 Panduan Menambahkan atau Mengubah Halaman
 
-## Laravel Sponsors
+**1. Mengubah atau Menambahkan Tampilan (View)**
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Jika ingin membuat halaman baru atau mengubah tampilan website, silakan buka folder:
 
-### Premium Partners
+`resources/views/`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Contoh:
+- `resources/views/home.blade.php`
+- `resources/views/menu/index.blade.php`
+- `resources/views/pesanan/index.blade.php`
 
-## Contributing
+Pastikan file tampilan menggunakan ekstensi `.blade.php`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**2. Menambahkan Route**
 
-## Code of Conduct
+Setelah membuat halaman, jangan lupa mendaftarkan route pada file:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`routes/web.php`
 
-## Security Vulnerabilities
+Contoh:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```php
+use Illuminate\Support\Facades\Route;
 
-## License
+Route::get('/menu', function () {
+    return view('menu.index');
+});
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Route tersebut digunakan untuk mengakses halaman menu melalui URL `/menu`.
+
+**Penting:** Nama view yang dipanggil harus sesuai dengan lokasi file di dalam folder `resources/views/`.
+
+**3. Menambahkan Controller**
+
+Jika halaman membutuhkan proses atau logika tertentu, buat controller di folder:
+
+`app/Http/Controllers/`
+
+Contoh perintah:
+
+```bash
+php artisan make:controller MenuController
+```
+
+Kemudian hubungkan route dengan controller tersebut.
+
+```php
+use App\Http\Controllers\MenuController;
+
+Route::get('/menu', [MenuController::class, 'index']);
+```
+
+**4. Menambahkan Model dan Database**
+
+Jika ingin menambahkan fitur yang berhubungan dengan database, perhatikan folder:
+
+- `app/Models/` untuk membuat model.
+- `database/migrations/` untuk membuat atau mengubah tabel database.
+
+Contoh membuat model sekaligus migration:
+
+```bash
+php artisan make:model Menu -m
+```
+
+## ⚙️ Cara Menjalankan Project
+
+Pastikan PHP, Composer, dan MySQL sudah terpasang.
+
+1. Clone repository:
+
+```bash
+git clone LINK_REPOSITORY
+```
+
+2. Masuk ke folder project:
+
+```bash
+cd mise-table
+```
+
+3. Install dependency:
+
+```bash
+composer install
+```
+
+4. Salin file konfigurasi:
+
+```bash
+cp .env.example .env
+```
+
+5. Generate application key:
+
+```bash
+php artisan key:generate
+```
+
+6. Atur konfigurasi database pada file `.env` sesuai database lokal masing-masing.
+
+7. Jalankan migration:
+
+```bash
+php artisan migrate
+```
+
+8. Jalankan server Laravel:
+
+```bash
+php artisan serve
+```
+
+Kemudian buka `http://127.0.0.1:8000` melalui browser.
+
+## 👥 Panduan Kolaborasi
+
+Untuk menjaga kerja sama antaranggota kelompok, perhatikan beberapa hal berikut:
+
+- Sebelum mulai bekerja, lakukan `git pull` untuk mengambil perubahan terbaru dari repository.
+- Kerjakan fitur sesuai pembagian tugas masing-masing.
+- Gunakan `git add` untuk memasukkan perubahan ke staging.
+- Gunakan `git commit` untuk menyimpan perubahan secara lokal.
+- Gunakan `git push` untuk mengirim perubahan ke GitHub.
+- Hindari mengubah file yang sedang dikerjakan anggota lain tanpa koordinasi.
+
+## 📌 Catatan Penting
+
+- Setiap penambahan halaman baru harus memiliki route yang didaftarkan di `routes/web.php`.
+- Semua file tampilan website diletakkan di `resources/views/`.
+- Pisahkan logika aplikasi ke dalam controller, jangan menumpuk seluruh proses di file view.
+- Gunakan model untuk berinteraksi dengan database.
+- Jangan mengunggah file `.env` ke GitHub karena berisi konfigurasi dan informasi sensitif.
+- Jangan mengunggah folder `vendor/` ke repository karena dependency dapat dipasang kembali menggunakan Composer.
+
+---
+
+**Mise Table — Campus Food Ordering System**
