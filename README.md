@@ -6,11 +6,13 @@ Project ini dikembangkan menggunakan **Laravel** sebagai framework utama.
 
 ## 🛠️ Teknologi yang Digunakan
 
-- **Framework:** Laravel
-- **Bahasa Pemrograman:** PHP
+- **Framework:** Laravel 13
+- **Bahasa Pemrograman:** PHP 8.5
 - **Frontend:** HTML, CSS, JavaScript, Blade
 - **Database:** MySQL
 - **Version Control:** Git & GitHub
+- **Fitur Pembayaran:** Midtrans
+- **Fitur Struk:** SMTP Brevo
 
 ## 📁 Struktur Folder Penting
 
