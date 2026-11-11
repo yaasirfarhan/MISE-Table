@@ -25,7 +25,8 @@ Berikut beberapa folder dan file yang perlu diperhatikan ketika mengembangkan pr
 | `app/Http/Controllers/` | Tempat menyimpan controller yang mengatur proses dan logika aplikasi. |
 | `app/Models/` | Tempat menyimpan model untuk menghubungkan aplikasi dengan tabel database. |
 | `database/migrations/` | Tempat menyimpan file untuk membuat atau mengubah struktur tabel database. |
-| `public/` | Tempat menyimpan file publik seperti gambar, CSS, JavaScript, dan aset lainnya. |
+| `database/seeders/` | Tempat menyimpan data awal yang akan dimasukkan ke database. |
+| `public/` | Tempat menyimpan file publik seperti gambar dan aset lainnya. |
 
 ## 📝 Panduan Menambahkan atau Mengubah Halaman
 
@@ -88,6 +89,7 @@ Jika ingin menambahkan fitur yang berhubungan dengan database, perhatikan folder
 
 - `app/Models/` untuk membuat model.
 - `database/migrations/` untuk membuat atau mengubah tabel database.
+- `database/seeders/` untuk menambahkan data awal ke database.
 
 Contoh membuat model sekaligus migration:
 
@@ -95,66 +97,196 @@ Contoh membuat model sekaligus migration:
 php artisan make:model Menu -m
 ```
 
-## ⚙️ Cara Menjalankan Project
-
-Pastikan PHP, Composer, dan MySQL sudah terpasang.
-
-1. Clone repository:
-
-```bash
-git clone LINK_REPOSITORY
-```
-
-2. Masuk ke folder project:
-
-```bash
-cd mise-table
-```
-
-3. Install dependency:
-
-```bash
-composer install
-```
-
-4. Salin file konfigurasi:
-
-```bash
-cp .env.example .env
-```
-
-5. Generate application key:
-
-```bash
-php artisan key:generate
-```
-
-6. Atur konfigurasi database pada file `.env` sesuai database lokal masing-masing.
-
-7. Jalankan migration:
+Setelah membuat migration, jalankan:
 
 ```bash
 php artisan migrate
 ```
 
-8. Jalankan server Laravel:
+**Catatan:** Jika ada perubahan struktur database, pastikan file migration ikut di-push ke GitHub agar anggota lain bisa mendapatkan struktur tabel yang sama.
+
+## ⚙️ Cara Menjalankan Project
+
+Pastikan PHP, Composer, dan MySQL sudah terpasang di komputer masing-masing.
+
+**1. Clone Repository**
+
+```bash
+git clone LINK_REPOSITORY
+```
+
+**2. Masuk ke Folder Project**
+
+```bash
+cd mise-table
+```
+
+**3. Install Dependency**
+
+```bash
+composer install
+```
+
+**4. Salin File Konfigurasi**
+
+Buat file `.env` berdasarkan `.env.example`.
+
+```bash
+cp .env.example .env
+```
+
+**5. Generate Application Key**
+
+```bash
+php artisan key:generate
+```
+
+**6. Atur Konfigurasi Database**
+
+Buka file `.env`, kemudian sesuaikan konfigurasi database dengan MySQL lokal masing-masing.
+
+Contoh:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=mise_table
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+**7. Jalankan Migration**
+
+```bash
+php artisan migrate
+```
+
+Jika project menggunakan seeder untuk mengisi data awal:
+
+```bash
+php artisan db:seed
+```
+
+**8. Jalankan Server Laravel**
 
 ```bash
 php artisan serve
 ```
 
-Kemudian buka `http://127.0.0.1:8000` melalui browser.
+Kemudian buka alamat berikut melalui browser:
 
-## 👥 Panduan Kolaborasi
+`http://127.0.0.1:8000`
 
-Untuk menjaga kerja sama antaranggota kelompok, perhatikan beberapa hal berikut:
+## 🔄 Panduan Penggunaan GitHub (Kolaborasi)
 
-- Sebelum mulai bekerja, lakukan `git pull` untuk mengambil perubahan terbaru dari repository.
-- Kerjakan fitur sesuai pembagian tugas masing-masing.
-- Gunakan `git add` untuk memasukkan perubahan ke staging.
-- Gunakan `git commit` untuk menyimpan perubahan secara lokal.
-- Gunakan `git push` untuk mengirim perubahan ke GitHub.
-- Hindari mengubah file yang sedang dikerjakan anggota lain tanpa koordinasi.
+Bagian ini menjelaskan alur kerja Git dan GitHub yang digunakan oleh seluruh anggota kelompok dalam mengembangkan Mise Table.
+
+**1. Mengambil Perubahan Terbaru (Pull)**
+
+Sebelum mulai mengerjakan fitur, pastikan project sudah menggunakan versi terbaru dari GitHub.
+
+```bash
+git pull origin main
+```
+
+Perintah ini digunakan untuk mengambil dan menggabungkan perubahan terbaru dari branch `main` ke project lokal.
+
+**2. Memeriksa Perubahan (Status)**
+
+Setelah melakukan perubahan pada file project, periksa file apa saja yang mengalami perubahan.
+
+```bash
+git status
+```
+
+Perintah ini digunakan untuk melihat file yang dimodifikasi, ditambahkan, atau dihapus.
+
+**3. Memasukkan Perubahan ke Staging (Add)**
+
+Sebelum melakukan commit, masukkan file yang ingin disimpan ke staging.
+
+Untuk memasukkan semua perubahan:
+
+```bash
+git add .
+```
+
+Jika hanya ingin memasukkan file tertentu:
+
+```bash
+git add nama_file
+```
+
+Staging merupakan tempat untuk menyiapkan perubahan sebelum disimpan melalui commit.
+
+**4. Menyimpan Perubahan (Commit)**
+
+Setelah melakukan staging, simpan perubahan dengan commit.
+
+```bash
+git commit -m "deskripsi perubahan"
+```
+
+Contoh:
+
+```bash
+git commit -m "Menambahkan halaman menu"
+```
+
+Gunakan pesan commit yang singkat dan menjelaskan perubahan yang dilakukan.
+
+**5. Mengirim Perubahan ke GitHub (Push)**
+
+Setelah commit berhasil, kirim perubahan ke repository GitHub.
+
+```bash
+git push origin main
+```
+
+Perubahan yang sudah di-push akan tersedia di GitHub dan dapat diambil oleh anggota kelompok lainnya.
+
+**6. Melihat Riwayat Commit**
+
+Untuk melihat riwayat perubahan yang pernah dilakukan:
+
+```bash
+git log --oneline
+```
+
+Perintah ini menampilkan daftar commit beserta pesan dan identitas singkat commit.
+
+### 📌 Alur Kerja GitHub
+
+Berikut urutan yang harus dilakukan ketika mengerjakan fitur:
+
+```bash
+# 1. Ambil perubahan terbaru
+git pull origin main
+
+# 2. Kerjakan atau ubah file project
+
+# 3. Periksa perubahan
+git status
+
+# 4. Masukkan perubahan ke staging
+git add .
+
+# 5. Simpan perubahan
+git commit -m "deskripsi perubahan"
+
+# 6. Kirim perubahan ke GitHub
+git push origin main
+```
+
+### ⚠️ Hal yang Perlu Diperhatikan
+
+- Biasakan melakukan `git pull` sebelum mulai bekerja agar tidak tertinggal perubahan anggota lain.
+- Lakukan commit setiap kali menyelesaikan satu bagian pekerjaan atau fitur.
+- Gunakan pesan commit yang jelas dan sesuai dengan perubahan.
+- Jangan melakukan push sebelum memastikan perubahan yang dikirim sudah benar.
+- Jika terjadi conflict, koordinasikan dengan anggota yang mengerjakan file terkait sebelum menyelesaikannya.
+- Hindari mengerjakan dan melakukan push pada bagian yang sama secara bersamaan tanpa koordinasi.
 
 ## 📌 Catatan Penting
 
@@ -162,8 +294,11 @@ Untuk menjaga kerja sama antaranggota kelompok, perhatikan beberapa hal berikut:
 - Semua file tampilan website diletakkan di `resources/views/`.
 - Pisahkan logika aplikasi ke dalam controller, jangan menumpuk seluruh proses di file view.
 - Gunakan model untuk berinteraksi dengan database.
+- File migration dan seeder harus ikut di-push ke GitHub.
+- Database MySQL lokal tidak perlu diekspor dan diunggah ke GitHub. Gunakan migration dan seeder agar anggota kelompok memiliki struktur dan data awal yang sama.
 - Jangan mengunggah file `.env` ke GitHub karena berisi konfigurasi dan informasi sensitif.
 - Jangan mengunggah folder `vendor/` ke repository karena dependency dapat dipasang kembali menggunakan Composer.
+- Jangan mengunggah API Key, Secret Key Midtrans, SMTP credentials, atau informasi rahasia lainnya ke GitHub. Gunakan konfigurasi `.env` masing-masing.
 
 ---
 
