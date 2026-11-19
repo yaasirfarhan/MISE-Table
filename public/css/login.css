@@ -1,0 +1,116 @@
+:root{
+  --navy:#1a2338; --navy-deep:#0b1120; --orange:#f26a2e; --green:#15803d; --green-bg:#dcf0e2;
+  --ink:#111a2e; --muted:#5b6478; --line:#d9d6d0; --paper:#faf8f5; --bg:#f4f2ee;
+}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{min-height:100vh;min-height:100dvh}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(60% 50% at 100% 0%, #f3dcd2 0%, transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, #e3e2df 0%, transparent 70%),
+    var(--bg);
+  display:grid; place-items:center; padding:clamp(12px,3.5vh,48px) clamp(16px,5vw,80px);
+    background-attachment:fixed;
+}
+.shell{
+  width:min(1040px,100%);
+  display:grid; grid-template-columns:42% 58%;
+  border-radius:36px; overflow:hidden; border:1px solid #cfccc6;
+  box-shadow:0 30px 60px -20px rgba(26,35,56,.25);
+}
+
+/* ---------- panel kiri ---------- */
+.brand-side{
+  position:relative; color:#fff; padding:34px; display:flex; flex-direction:column;
+  background:
+    radial-gradient(90% 55% at 100% 0%, #4a2f33 0%, transparent 70%),
+    radial-gradient(70% 40% at 0% 100%, #2a3552 0%, transparent 70%),
+    var(--navy);
+}
+.brand-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:14px;font-weight:700;font-size:1.35rem;letter-spacing:-.02em}
+.logo-mark{width:36px;height:36px;border-radius:11px;background:var(--orange);display:grid;place-items:center}
+.badge{border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:500}
+.headline{margin-top:36px;font-size:clamp(1.55rem,2.5vw,2.1rem);line-height:1.12;font-weight:800;letter-spacing:-.035em}
+.lead{margin-top:14px;font-size:.9rem;line-height:1.65;color:rgba(255,255,255,.88);max-width:46ch}
+
+.preview{position:relative;margin-top:26px;padding-right:6%}
+.ghost{position:absolute;inset:-10px 0 -8px 12%;border-radius:22px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);transform:rotate(3deg)}
+.ghost.two{inset:-4px 2% -12px 6%;transform:rotate(1.2deg);background:rgba(255,255,255,.05)}
+.ticket{position:relative;background:#fff;color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.ticket-head{display:flex;align-items:center;justify-content:space-between}
+.ticket-no{font-size:1.5rem;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--green-bg);color:var(--green);font-weight:700;font-size:.82rem;padding:6px 12px;border-radius:999px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.ticket-meta{margin-top:14px;color:#3d4863;font-size:.86rem;font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;font-size:.78rem}
+.steps div{border-top:4px solid var(--navy);padding-top:8px;border-radius:2px;font-weight:500}
+.steps .now{border-color:var(--orange);color:var(--orange);font-weight:700}
+.steps .todo{border-color:#e3e3e1;color:#8a90a0}
+.pickup{margin-top:12px;background:var(--navy-deep);color:#fff;border-radius:14px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between}
+.pickup small{font-size:.72rem;letter-spacing:.14em;color:#98a1b6;font-weight:600}
+.pickup b{font-size:1.45rem;letter-spacing:.3em;font-weight:700}
+.quote{margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.7);display:flex;align-items:center;gap:12px;font-style:italic;font-size:.92rem}
+.brand-side .preview + .quote{margin-top:30px}
+
+/* ---------- panel kanan ---------- */
+.form-side{background:var(--paper);display:flex;align-items:center;padding:36px clamp(24px,5vw,60px)}
+form{width:100%;max-width:640px}
+h1{font-size:clamp(1.6rem,2.5vw,2.05rem);font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.sub{margin-top:6px;color:var(--muted);font-size:.92rem}
+label.lbl{display:block;margin:22px 0 8px;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+label.lbl + .field{margin-top:0}
+.field{position:relative;display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;height:50px;padding:0 14px;gap:12px;transition:border-color .15s, box-shadow .15s}
+.field:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px rgba(26,35,56,.12)}
+.field.error{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.12)}
+.field svg{flex:none;color:#4b556b}
+.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:.95rem;color:var(--ink)}
+.eye{border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:6px;border-radius:8px}
+.eye:focus-visible,.btn:focus-visible,.check input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.msg{margin-top:8px;font-size:.84rem;color:#c0392b;min-height:0}
+.check{display:flex;align-items:center;gap:12px;margin-top:18px;color:var(--muted);cursor:pointer;font-size:.92rem}
+.check input{appearance:none;width:24px;height:24px;border-radius:7px;background:var(--navy);display:grid;place-items:center;margin:0;cursor:pointer}
+.check input:not(:checked){background:#fff;border:1.5px solid var(--line)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.btn{width:100%;margin-top:20px;height:54px;border:0;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:background .15s, transform .1s}
+.btn:hover{background:#0f172a}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.7;cursor:progress}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite;display:none}
+.btn.loading .spin{display:block}.btn.loading .arrow{display:none}
+@keyframes r{to{transform:rotate(360deg)}}
+.info{margin-top:20px;display:flex;gap:12px;background:#efedea;border-radius:14px;padding:14px 16px;color:var(--muted);font-size:.86rem;line-height:1.55}
+.info svg{flex:none;margin-top:2px}
+.alert{display:none;margin-top:20px;padding:12px 16px;border-radius:12px;background:#fdecea;color:#9b2c20;font-size:.9rem}
+.alert.show{display:block}
+
+/* ---------- responsif ---------- */
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;border-radius:28px}
+  .brand-side{padding:28px}
+  .headline{margin-top:28px}
+  .preview,.quote{display:none}
+  .form-side{padding:32px 24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+
+[x-cloak]{display:none!important}
+
+/* Layar pendek (laptop kecil / zoom sistem 125%): padatkan agar tidak muncul scroll */
+@media (min-width:901px) and (max-height:700px){
+  .brand-side{padding:26px}
+  .headline{margin-top:22px;font-size:1.6rem}
+  .lead{margin-top:10px;font-size:.85rem}
+  .preview{margin-top:18px}
+  .ticket{padding:14px}
+  .pickup{padding:12px 16px}
+  .brand-side .preview + .quote{margin-top:20px}
+  .form-side{padding-block:24px}
+  h1{font-size:1.6rem}
+  label.lbl{margin-top:16px}
+  .field{height:46px}
+  .btn{height:50px;margin-top:16px}
+  .info{margin-top:16px}
+}
