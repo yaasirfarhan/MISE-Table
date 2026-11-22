@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Penjual\KelolaMenuController;
 
 // === PENJUAL (Fahry) ===
-Route::prefix('penjual')->name('penjual.')->group(function () {
+Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'role:penjual'])->group(function () {
     Route::get('/menu', [KelolaMenuController::class, 'index'])->name('menu.index');
     Route::post('/menu', [KelolaMenuController::class, 'store'])->name('menu.store');
     Route::get('/menu/{menu}/ubah', [KelolaMenuController::class, 'edit'])->name('menu.edit');
