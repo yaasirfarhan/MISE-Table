@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -13,8 +12,18 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const PERAN_PENGELOLA = 'pengelola';
+    public const PERAN_PENJUAL   = 'penjual';
+
+    /** Halaman awal per peran. Tambah peran baru cukup di sini. */
+    private const BERANDA = [
+        self::PERAN_PENGELOLA => '/pengelola/laporan',
+        self::PERAN_PENJUAL   => '/penjual/pesanan',
+    ];
+
     /**
-     * The attributes that are mass assignable.
+     * 'peran' SENGAJA tidak ada di sini (PRD §10.1, mass assignment).
+     * Isi lewat $user->peran = ... atau forceFill() di kode server/seeder.
      *
      * @var list<string>
      */
@@ -22,29 +31,36 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
+        'peran',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
         ];
+    }
+
+    public function beranda(): string
+    {
+        return self::BERANDA[$this->peran] ?? '/';
+    }
+
+    public function adalahPengelola(): bool
+    {
+        return $this->peran === self::PERAN_PENGELOLA;
+    }
+
+    public function adalahPenjual(): bool
+    {
+        return $this->peran === self::PERAN_PENJUAL;
     }
 }
