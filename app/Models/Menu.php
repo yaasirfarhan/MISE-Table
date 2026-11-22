@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Menu extends Model
 {
+    // Batas stok yang dianggap "menipis" di halaman penjual.
+    public const BATAS_STOK_MENIPIS = 10;
+
     protected $table = 'menu';
 
     protected $fillable = [
@@ -23,12 +26,18 @@ class Menu extends Model
             'waktu_masak_menit' => 'integer',
             'tersedia' => 'boolean',
             'rating_rata' => 'float',
+            'jumlah_rating' => 'integer',
         ];
     }
 
     public function lapak(): BelongsTo
     {
         return $this->belongsTo(Lapak::class);
+    }
+
+    public function stokMenipis(): bool
+    {
+        return $this->stok > 0 && $this->stok <= self::BATAS_STOK_MENIPIS;
     }
 
     public function kurangiStok(int $jumlah): void

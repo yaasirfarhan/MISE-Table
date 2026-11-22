@@ -1,11 +1,38 @@
 @import 'tailwindcss';
 
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --color-navy-900: #040C1E;
+    --color-navy-800: #1A2235;
+    --color-oranye: #E95D29;
+    --color-oranye-muda: #FFDBD0;
+    --color-teks-sekunder: #545E76;
+    --color-teks-redup: #8189A1;
+    --color-teks-di-gelap: #F2F1EE;
+    --color-latar: #FAF9F6;
+    --color-latar-2: #F4F3F0;
+    --color-isian: #EFEEEB;
+    --color-garis: #E9E8E5;
+    --color-garis-tegas: #C6C6CD;
+    --color-biru-muda: #D8E2FF;
+    --color-merah: #BA1A1A;
+    --color-bintang: #F5B301;
+}
+
+/* Perpindahan halaman yang halus (Chrome/Edge) */
+@view-transition {
+    navigation: auto;
+}
+
+/* Sediakan tempat scrollbar dari awal supaya halaman tidak bergeser */
+html {
+    scrollbar-gutter: stable;
 }
