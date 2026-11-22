@@ -1,7 +1,21 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// H-01 Masuk portal staf. Tanpa register (PRD §4).
+// Hanya untuk tamu: staf yang sudah login diarahkan ke beranda perannya (lihat bootstrap/app.php).
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [AuthController::class, 'tampilLogin'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'login'])
+        ->middleware('throttle:20,1');   // pagar kasar per IP; batas per email+IP ada di controller
 });
+
+Route::post('/keluar', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::get('/register', [AuthController::class, 'buatakun']);
+
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register');
