@@ -18,7 +18,7 @@ class User extends Authenticatable
     /** Halaman awal per peran. Tambah peran baru cukup di sini. */
     private const BERANDA = [
         self::PERAN_PENGELOLA => '/pengelola/laporan',
-        self::PERAN_PENJUAL   => '/penjual/pesanan',
+        self::PERAN_PENJUAL   => '/penjual/menu',
     ];
 
     /**
@@ -62,5 +62,10 @@ class User extends Authenticatable
     public function adalahPenjual(): bool
     {
         return $this->peran === self::PERAN_PENJUAL;
+    }
+    
+    public function lapak()
+    {
+        return $this->hasOne(Lapak::class, 'penjual_id');
     }
 }
