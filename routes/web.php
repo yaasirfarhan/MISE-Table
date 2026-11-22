@@ -15,11 +15,6 @@ Route::prefix('penjual')->name('penjual.')->group(function () {
     Route::get('/menu/tambah', [KelolaMenuController::class, 'create'])->name('menu.create');
 });
 
-<?php
-
-use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
-
 // H-01 Masuk portal staf. Tanpa register (PRD §4).
 // Hanya untuk tamu: staf yang sudah login diarahkan ke beranda perannya (lihat bootstrap/app.php).
 Route::middleware('guest')->group(function () {
