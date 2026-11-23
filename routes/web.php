@@ -3,9 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Penjual\KelolaMenuController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+
+require __DIR__ . '/pelanggan.php';
 
 // === PENJUAL (Fahry) ===
 Route::prefix('penjual')->name('penjual.')->group(function () {

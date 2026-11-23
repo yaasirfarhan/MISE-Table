@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Menu;
+use App\Services\KatalogService;
+use App\Services\KeranjangSolo;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+
+// [MAGFIRAH · Tugas 2 · M-04] Controller keranjang solo.
+class KeranjangController extends Controller
+{
+    // [MAGFIRAH · M-04] Halaman keranjang: item per lapak, data pemesan, rincian pembayaran.
+    public function index(KeranjangSolo $keranjang)
+    {
+        $kelompok = $keranjang->kelompokPerLapak();
+
+        // Ada item yang habis, lapaknya tutup, atau jumlahnya melebihi stok:
+        // tombol bayar dinonaktifkan sampai pelanggan memperbaikinya.
+        $adaMasalah = $kelompok->contains(fn ($g) => $g['baris']->contains(
+            fn ($b) => $b['menu']->alasan_tidak_bisa || $b['jumlah'] > $b['menu']->stok
+        ));
+
+        return view('pelanggan.keranjang', [
+            'kelompok' => $kelompok,
+            'jumlahLapak' => $kelompok->count(),
+            'jumlahItem' => (int) $kelompok->sum(fn ($g) => $g['baris']->sum('jumlah')),
+            'total' => (int) $kelompok->sum('subtotal'), // dihitung dari harga database
+            'adaMasalah' => $adaMasalah,
+        ]);
+    }
+
+    // [MAGFIRAH · M-04] Ubah jumlah satu baris (tombol − dan +). Jumlah 0 = hapus baris.
+    public function ubah(Request $request, string $kunci, KeranjangSolo $keranjang)
+    {
+        $data = $request->validate([
+            'jumlah' => ['required', 'integer', 'min:0', 'max:20'],
+        ]);
+        $jumlah = (int) $data['jumlah'];
+
+        $baris = $keranjang->semua()[$kunci] ?? null;
+        if ($baris === null) {
+            return redirect()->route('keranjang.index');
+        }
+
+        if ($jumlah > 0) {
+            $menu = Menu::find($baris['menu_id']);
+            if (! $menu) {
+                $keranjang->hapus($kunci);
+
+                return redirect()->route('keranjang.index');
+            }
+
+            // Baris lain dengan menu yang sama (catatan berbeda) memakai stok yang sama.
+            $barisLain = $keranjang->jumlahMenu($menu->id) - (int) $baris['jumlah'];
+            if ($barisLain + $jumlah > (int) $menu->stok) {
+                throw ValidationException::withMessages([
+                    'jumlah' => "Stok {$menu->nama} tinggal {$menu->stok} porsi.",
+                ]);
+            }
+        }
+
+        $keranjang->ubahJumlah($kunci, $jumlah);
+
+        return redirect()->route('keranjang.index');
+    }
+
+    // [MAGFIRAH · M-04] Hapus satu baris dari keranjang.
+    public function hapus(string $kunci, KeranjangSolo $keranjang)
+    {
+        $keranjang->hapus($kunci);
+
+        return redirect()->route('keranjang.index');
+    }
+
+    // [MAGFIRAH · M-04] SEMENTARA: baru memvalidasi data pemesan.
+    // Diganti dengan CheckoutSolo pada Langkah 9.
+    public function bayar(Request $request)
+    {
+        $request->validate([
+            'nama' => ['required', 'string', 'max:60'],
+            'email' => ['required', 'email', 'max:120'],
+        ], [
+            'nama.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email belum benar.',
+        ]);
+
+        return redirect()->route('keranjang.index')
+            ->with('status', 'Data pemesan valid. Proses checkout dikerjakan di langkah berikutnya.');
+    }
+
+    // [MAGFIRAH · M-01/M-03] Tambah menu ke keranjang solo.
+    // Dipakai tombol "+" beranda (fetch JSON) dan form detail menu (POST biasa).
+    // Semua aturan dicek di server walau tombol di browser sudah dinonaktifkan.
+    public function tambah(Request $request, KatalogService $katalog, KeranjangSolo $keranjang)
+    {
+        $data = $request->validate([
+            'menu_id' => ['required', 'integer', 'exists:menu,id'],
+            'jumlah' => ['required', 'integer', 'min:1', 'max:20'],
+            'catatan' => ['nullable', 'string', 'max:120'],
+        ], [
+            'menu_id.exists' => 'Menu tidak ditemukan.',
+            'jumlah.min' => 'Jumlah minimal 1.',
+            'jumlah.max' => 'Jumlah maksimal 20 per kali tambah.',
+            'catatan.max' => 'Catatan maksimal 120 karakter.',
+        ]);
+
+        $menu = Menu::with('lapak')->findOrFail($data['menu_id']);
+        $jumlah = (int) $data['jumlah'];
+
+        // Lapak tutup, menu nonaktif, atau stok 0 tidak bisa ditambahkan.
+        if ($alasan = $katalog->alasan($menu)) {
+            $pesan = match ($alasan) {
+                'Lapak tutup' => "{$menu->lapak->nama} sedang tutup dan belum menerima pesanan.",
+                'Tidak tersedia' => "{$menu->nama} sedang tidak tersedia.",
+                default => "{$menu->nama} sudah habis.",
+            };
+            throw ValidationException::withMessages(['menu_id' => $pesan]);
+        }
+
+        // Jumlah di keranjang + yang baru tidak boleh melebihi stok.
+        $sudah = $keranjang->jumlahMenu($menu->id);
+        if ($sudah + $jumlah > (int) $menu->stok) {
+            throw ValidationException::withMessages([
+                'jumlah' => "Stok {$menu->nama} tinggal {$menu->stok} porsi"
+                    .($sudah ? " ({$sudah} sudah ada di keranjangmu)." : '.'),
+            ]);
+        }
+
+        $keranjang->tambah($menu, $jumlah, $data['catatan'] ?? null);
+        $ringkasan = $keranjang->ringkasan();
+        $pesan = "{$menu->nama} ditambahkan ke keranjang.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'pesan' => $pesan,
+                'jumlah_item' => $ringkasan['jumlah'],
+                'total' => $ringkasan['total'],
+            ]);
+        }
+
+        return redirect()->route('beranda')->with('status', $pesan);
+    }
+}
