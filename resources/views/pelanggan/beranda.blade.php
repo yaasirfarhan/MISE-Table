@@ -25,7 +25,8 @@
         <a :href="pesananAktif.url" class="mt-4 flex items-center justify-between rounded-2xl bg-white p-4 ring-1 ring-garis">
             <div>
                 <p class="text-[10px] font-bold uppercase tracking-wide text-oranye">Pesanan aktif</p>
-                <p class="text-sm font-bold text-navy-900" x-text="'Antrean #' + pesananAktif.antrean"></p>
+                <p class="text-sm font-bold text-navy-900"
+                    x-text="pesananAktif.antrean ? 'Antrean #' + pesananAktif.antrean : 'Menunggu pembayaran'"></p>
             </div>
             <span class="text-xs font-semibold text-navy-800">Lihat status →</span>
         </a>

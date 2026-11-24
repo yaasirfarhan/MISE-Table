@@ -96,6 +96,10 @@ class KatalogService
             return $foto;
         }
 
+        if (Str::startsWith($foto, ['img/'])) {
+            return asset($foto);
+        }
+
         return Storage::disk('public')->url($foto);
     }
 }

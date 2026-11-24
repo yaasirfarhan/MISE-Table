@@ -20,7 +20,7 @@
         <a href="{{ route('beranda') }}" class="mt-4 inline-block rounded-xl bg-oranye px-4 py-2 text-sm font-bold text-white">Lihat menu</a>
     </div>
 @else
-<div x-data='keranjang(@js(["nama" => old("nama", ""), "email" => old("email", "")]))' class="mt-4 pb-24 md:pb-10">
+<div x-data="keranjang({!! \Illuminate\Support\Js::from(['nama' => old('nama', ''), 'email' => old('email', '')]) !!})" class="mt-4 pb-24 md:pb-10">
 
     {{-- [MAGFIRAH · M-04] Pesan dari server --}}
     @if (session('status'))
@@ -29,6 +29,10 @@
     @if ($errors->has('jumlah'))
         <div role="alert" class="mb-3 rounded-xl bg-oranye-muda px-3 py-2 text-xs font-semibold text-merah">{{ $errors->first('jumlah') }}</div>
     @endif
+        {{-- [MAGFIRAH · M-04] Pesan penolakan checkout (stok berubah, lapak tutup, keranjang kosong) --}}
+    @foreach (array_merge($errors->get('checkout'), $errors->get('keranjang')) as $galat)
+        <div role="alert" class="mb-2 rounded-xl bg-oranye-muda px-3 py-2 text-xs font-semibold text-merah">{{ $galat }}</div>
+    @endforeach
 
     <div class="grid gap-4 md:grid-cols-[1fr_340px] md:items-start">
 

@@ -7,6 +7,9 @@ use App\Services\KatalogService;
 use App\Services\KeranjangSolo;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use App\Services\Checkout\CheckoutGagal;
+use App\Services\Checkout\CheckoutSolo;
+use Illuminate\Support\Facades\Route;
 
 // [MAGFIRAH · Tugas 2 · M-04] Controller keranjang solo.
 class KeranjangController extends Controller
@@ -74,11 +77,11 @@ class KeranjangController extends Controller
         return redirect()->route('keranjang.index');
     }
 
-    // [MAGFIRAH · M-04] SEMENTARA: baru memvalidasi data pemesan.
-    // Diganti dengan CheckoutSolo pada Langkah 9.
-    public function bayar(Request $request)
+    // [MAGFIRAH · M-04] Bayar: validasi data pemesan, lalu CheckoutSolo membuat pesanan.
+    // Harga dan total TIDAK dibaca dari form; semuanya dihitung ulang di server.
+    public function bayar(Request $request, KeranjangSolo $keranjang, CheckoutSolo $checkout)
     {
-        $request->validate([
+        $data = $request->validate([
             'nama' => ['required', 'string', 'max:60'],
             'email' => ['required', 'email', 'max:120'],
         ], [
@@ -87,8 +90,33 @@ class KeranjangController extends Controller
             'email.email' => 'Format email belum benar.',
         ]);
 
-        return redirect()->route('keranjang.index')
-            ->with('status', 'Data pemesan valid. Proses checkout dikerjakan di langkah berikutnya.');
+        $baris = array_values($keranjang->semua());
+        if ($baris === []) {
+            return redirect()->route('keranjang.index')
+                ->withErrors(['keranjang' => 'Keranjangmu masih kosong.']);
+        }
+
+        try {
+            $pesanan = $checkout->proses([
+                'nama' => trim($data['nama']),
+                'email' => trim($data['email']),
+                'baris' => $baris,
+            ]);
+        } catch (CheckoutGagal $e) {
+            // Stok berubah, lapak tutup, dan sebagainya: tidak ada yang tersimpan, keranjang utuh.
+            return redirect()->route('keranjang.index')->withInput()->withErrors(['checkout' => $e->pesan]);
+        }
+
+        $keranjang->kosongkan();
+
+         // Halaman pembayaran M-07 milik Dani (Tugas 3). Kesepakatan nama route:
+        // pembayaran.show dengan satu parameter token_akses.
+        if (Route::has('pembayaran.show')) {
+            return redirect()->route('pembayaran.show', $pesanan->token_akses);
+        }
+
+        // [MAGFIRAH · M-08] Selama M-07 belum ada, arahkan ke halaman status pesanan.
+        return redirect()->route('pesanan.show', $pesanan->token_akses);
     }
 
     // [MAGFIRAH · M-01/M-03] Tambah menu ke keranjang solo.

@@ -4,7 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Menu;
 use App\Services\RatingService;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+// use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -14,7 +15,8 @@ use Tests\TestCase;
 // selama test dibatalkan otomatis, jadi database lokal tidak rusak.
 class BerandaDanDetailMenuTest extends TestCase
 {
-    use DatabaseTransactions;
+    // use DatabaseTransactions;
+	use RefreshDatabase;
 
     private int $antrean = 0;
 
