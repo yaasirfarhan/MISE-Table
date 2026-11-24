@@ -14,11 +14,14 @@
     $navPenjual = [
         ['label' => 'Pesanan masuk', 'ikon' => 'nav-pesanan', 'url' => '#', 'aktif' => request()->routeIs('penjual.pesanan.*')],
         ['label' => 'Pindai QR', 'ikon' => 'nav-pindai', 'url' => '#', 'aktif' => request()->routeIs('penjual.pindai.*')],
-        ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => '#', 'aktif' => request()->routeIs('penjual.kasir.*')],
+        ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => route('penjual.kasir.index'), 'aktif' => request()->routeIs('penjual.kasir.*')],
         ['label' => 'Menu & stok', 'ikon' => 'nav-menu', 'url' => route('penjual.menu.index'), 'aktif' => request()->routeIs('penjual.menu.*')],
         ['label' => 'Rekap harian', 'ikon' => 'nav-rekap', 'url' => '#', 'aktif' => request()->routeIs('penjual.rekap.*')],
     ];
-    $namaPengguna = auth()->user()?->name ?? ($lapak->penjual->name ?? 'Penjual');
+    $u = auth()->user();
+    $namaKantin = \App\Models\Kantin::query()->value('nama') ?? 'Kantin';
+    $inisial = mb_strtoupper(collect(preg_split('/\s+/', trim($u->name)))->take(2)->map(fn ($k) => mb_substr($k, 0, 1))->implode(''));
+    $lapakSaya = $u->lapak;
 @endphp
 
 <div class="flex min-h-screen">
@@ -44,17 +47,53 @@
 
     {{-- Area konten --}}
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="flex h-16 items-center justify-end px-6">
-            <div class="flex items-center gap-3">
-                <div class="text-right">
-                    <p class="text-sm font-semibold leading-[18px]">{{ $namaPengguna }}</p>
-                    <p class="text-[11px] font-bold leading-[14px] tracking-[0.04em] text-teks-sekunder">
-                        Penjual{{ isset($lapak) ? ' · Lapak ' . $lapak->nomor : '' }}
-                    </p>
-                </div>
-                <span class="flex size-8 items-center justify-center rounded-full bg-navy-900">
-                    <img src="{{ asset('img/ikon/akun.svg') }}" alt="" class="size-3">
-                </span>
+        <header class="flex items-center justify-between gap-4 px-6 py-[18px]">
+            {{-- Breadcrumb --}}
+            <div class="flex items-center gap-2 text-sm font-medium text-teks-sekunder">
+                <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h10v17M14 9h6v12M8 8h2M8 12h2M8 16h2M3 21h18"/></svg>
+                {{ $namaKantin }}
+                <span class="text-teks-redup">/</span>
+                <b class="font-semibold text-navy-900">Panel Penjual</b>
+            </div>
+
+            <div class="flex items-center gap-4">
+                {{-- Notifikasi (belum berfungsi, sama seperti di panel pengelola) --}}
+                <button type="button" aria-label="Notifikasi"
+                        class="grid h-[38px] w-9 place-items-center rounded-[10px] text-navy-800 hover:bg-isian focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                </button>
+
+                <span class="h-9 w-px bg-[#d8d6d1]"></span>
+
+                {{-- Profil + dropdown --}}
+                <details class="relative" data-dropdown>
+                    <summary class="flex cursor-pointer list-none items-center gap-3.5 text-right [&::-webkit-details-marker]:hidden">
+                        <span>
+                            <b class="block text-base font-bold">{{ $u->name }}</b>
+                            <small class="block text-[0.8rem] font-semibold text-teks-sekunder">
+                                Penjual{{ $lapakSaya ? ' · Lapak ' . $lapakSaya->nomor : '' }}
+                            </small>
+                        </span>
+                        <i class="grid size-12 place-items-center rounded-full bg-navy-900 font-bold not-italic text-white">{{ $inisial }}</i>
+                    </summary>
+
+                    <div role="menu" class="absolute right-0 top-[calc(100%+10px)] z-30 w-60 rounded-[18px] bg-white p-2 text-left shadow-[0_18px_48px_rgba(4,12,30,0.18)]">
+                        <span class="flex cursor-default items-start gap-3.5 rounded-xl px-3.5 py-3 opacity-60">
+                            <svg class="mt-0.5 size-5 shrink-0 text-teks-sekunder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                            <span>
+                                <b class="block text-[0.98rem] font-semibold">Ganti kata sandi</b>
+                                <small class="mt-0.5 block text-[0.82rem] leading-[1.4] text-teks-sekunder">Segera hadir</small>
+                            </span>
+                        </span>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" role="menuitem" class="flex w-full items-start gap-3.5 rounded-xl px-3.5 py-3 text-left hover:bg-isian">
+                                <svg class="mt-0.5 size-5 shrink-0 text-teks-sekunder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/></svg>
+                                <span><b class="block text-[0.98rem] font-semibold">Keluar</b></span>
+                            </button>
+                        </form>
+                    </div>
+                </details>
             </div>
         </header>
 
@@ -63,5 +102,20 @@
         </main>
     </div>
 </div>
+</body>
+    <script>
+        // Tutup dropdown kalau klik di luar dropdown
+        document.addEventListener('click', (e) => {
+            document.querySelectorAll('details[data-dropdown][open]').forEach((d) => {
+                if (!d.contains(e.target)) d.removeAttribute('open');
+            });
+        });
+
+        // Tutup dropdown kalau tekan Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            document.querySelectorAll('details[data-dropdown][open]').forEach((d) => d.removeAttribute('open'));
+        });
+    </script>
 </body>
 </html>

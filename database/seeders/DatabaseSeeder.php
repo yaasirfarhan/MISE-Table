@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Pak Rahmat',
             'email' => 'pengelola@mise.test',
             'password' => $sandi,
-            'role' => 'pengelola',
+            'peran' => 'pengelola',
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $lapak['penjual'],
                 'email' => $lapak['email'],
                 'password' => $sandi,
-                'role' => 'penjual',
+                'peran' => 'penjual',
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

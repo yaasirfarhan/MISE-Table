@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
+use App\Http\Controllers\Penjual\KasirController;
 use Illuminate\Support\Facades\Route;
 
 // === H-01 Masuk portal staf (tanpa register, PRD §4) ===
@@ -22,6 +23,8 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     Route::put('/menu/{menu}', [KelolaMenuController::class, 'update'])->name('menu.update');
     Route::post('/menu/{menu}/habis', [KelolaMenuController::class, 'tandaiHabis'])->name('menu.habis');
     Route::post('/menu/{menu}/ketersediaan', [KelolaMenuController::class, 'ubahKetersediaan'])->name('menu.ketersediaan');
+    Route::get('/kasir', [KasirController::class, 'index'])->name('kasir.index');
+    Route::post('/kasir', [KasirController::class, 'store'])->name('kasir.store');
 });
 
 // === PENGELOLA (Tugas 1) ===
