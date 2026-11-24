@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
 use Illuminate\Support\Facades\Route;
+require __DIR__ . '/pelanggan.php';
 
 // === H-01 Masuk portal staf (tanpa register, PRD §4) ===
 Route::middleware('guest')->group(function () {
