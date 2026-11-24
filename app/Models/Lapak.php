@@ -12,13 +12,18 @@ class Lapak extends Model
 
     protected $fillable = ['kantin_id', 'penjual_id', 'nomor', 'nama', 'status'];
 
-    public function menu(): HasMany
+    public function kantin(): BelongsTo
     {
-        return $this->hasMany(Menu::class);
+        return $this->belongsTo(Kantin::class);
     }
 
     public function penjual(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penjual_id');
+    }
+
+    public function menu(): HasMany
+    {
+        return $this->hasMany(Menu::class);
     }
 }

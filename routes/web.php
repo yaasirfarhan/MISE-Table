@@ -1,31 +1,53 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
+use Illuminate\Support\Facades\Route;
+
+// === H-01 Masuk portal staf (tanpa register, PRD §4) ===
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [AuthController::class, 'tampilLogin'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:20,1');
+});
+
+Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // === PENJUAL (Fahry) ===
 Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual'])->group(function () {
     Route::get('/menu', [KelolaMenuController::class, 'index'])->name('menu.index');
+    Route::get('/menu/tambah', [KelolaMenuController::class, 'create'])->name('menu.create');
     Route::post('/menu', [KelolaMenuController::class, 'store'])->name('menu.store');
     Route::get('/menu/{menu}/ubah', [KelolaMenuController::class, 'edit'])->name('menu.edit');
     Route::put('/menu/{menu}', [KelolaMenuController::class, 'update'])->name('menu.update');
     Route::post('/menu/{menu}/habis', [KelolaMenuController::class, 'tandaiHabis'])->name('menu.habis');
     Route::post('/menu/{menu}/ketersediaan', [KelolaMenuController::class, 'ubahKetersediaan'])->name('menu.ketersediaan');
-    Route::get('/menu/tambah', [KelolaMenuController::class, 'create'])->name('menu.create');
 });
 
-// H-01 Masuk portal staf. Tanpa register (PRD §4).
-// Hanya untuk tamu: staf yang sudah login diarahkan ke beranda perannya (lihat bootstrap/app.php).
-Route::middleware('guest')->group(function () {
-    Route::get('/masuk', [AuthController::class, 'tampilLogin'])->name('login');
-    Route::post('/masuk', [AuthController::class, 'login'])
-        ->middleware('throttle:20,1');   // pagar kasar per IP; batas per email+IP ada di controller
+// === PENGELOLA (Tugas 1) ===
+Route::prefix('pengelola')->name('pengelola.')->middleware(['auth', 'peran:pengelola'])->group(function () {
+
+    // A-01 Kelola lapak → /pengelola/lapak, nama pengelola.lapak.*
+    Route::controller(LapakController::class)->prefix('lapak')->name('lapak.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('unduh', 'unduh')->name('unduh');
+        Route::post('/', 'store')->name('store');
+        Route::put('{lapak}', 'update')->name('update');
+        Route::patch('{lapak}/status', 'ubahStatus')->name('status');
+        Route::post('{lapak}/reset-sandi', 'resetSandi')->middleware('throttle:10,1')->name('reset-sandi');
+    });
+
+    // Sementara, sampai A-02 (Tugas 5) dan A-03 dibuat.
+    Route::view('laporan', 'pengelola.segera', ['judul' => 'Laporan kantin'])->name('laporan');
+    Route::view('pengaturan', 'pengelola.segera', ['judul' => 'Pengaturan kantin'])->name('pengaturan');
 });
 
-Route::post('/keluar', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
+/*
+| SEMENTARA — hapus nanti.
+| '/' akan menjadi Beranda pelanggan (M-01), tanpa middleware 'guest'.
+*/
+Route::redirect('/', '/masuk');
+Route::middleware(['auth', 'peran:penjual'])->get('/penjual/pesanan', fn () => view('uji-login'));
 
 Route::get('/register', [AuthController::class, 'buatakun']);
 
