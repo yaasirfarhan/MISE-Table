@@ -41,24 +41,30 @@ class RatingService
 
     // [MAGFIRAH · M-01] Menu terlaris: jumlah porsi terjual 7 hari terakhir.
     // Item batal dan pesanan yang belum dibayar tidak dihitung.
+    // [FAHRY] Dihitung lewat subquery agar lolos mode ketat MySQL/MariaDB (ONLY_FULL_GROUP_BY).
     public function palingLaris(int $kantinId, int $batas = 4): Collection
     {
         $dari = now()->subDays(self::HARI_PALING_LARIS)->toDateString();
 
-        return Menu::query()
-            ->select('menu.*')
-            ->selectRaw('SUM(item_pesanan.jumlah) AS terjual')
-            ->join('item_pesanan', 'item_pesanan.menu_id', '=', 'menu.id')
+        // Langkah 1: total porsi terjual per menu (hanya menu_id + angka, jadi GROUP BY aman).
+        $terjual = DB::table('item_pesanan')
             ->join('pesanan_lapak', 'pesanan_lapak.id', '=', 'item_pesanan.pesanan_lapak_id')
             ->join('pesanan', 'pesanan.id', '=', 'pesanan_lapak.pesanan_id')
-            ->join('lapak', 'lapak.id', '=', 'menu.lapak_id')
-            ->where('lapak.kantin_id', $kantinId)
-            ->where('menu.tersedia', true)
+            ->whereNotNull('item_pesanan.menu_id')
             ->where('item_pesanan.dibatalkan', false)
             ->whereIn('pesanan_lapak.status', ['diterima', 'dimasak', 'siap', 'selesai'])
             ->where('pesanan.tanggal', '>=', $dari)
-            ->groupBy('menu.id')
-            ->orderByDesc('terjual')
+            ->groupBy('item_pesanan.menu_id')
+            ->selectRaw('item_pesanan.menu_id, SUM(item_pesanan.jumlah) AS terjual');
+
+        // Langkah 2: ambil data menu lengkap, lalu tempelkan angka penjualannya.
+        return Menu::query()
+            ->select('menu.*', 'laris.terjual')
+            ->joinSub($terjual, 'laris', 'laris.menu_id', '=', 'menu.id')
+            ->join('lapak', 'lapak.id', '=', 'menu.lapak_id')
+            ->where('lapak.kantin_id', $kantinId)
+            ->where('menu.tersedia', true)
+            ->orderByDesc('laris.terjual')
             ->orderBy('menu.nama')
             ->with('lapak')
             ->limit($batas)
