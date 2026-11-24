@@ -19,6 +19,12 @@ class KasirService
     // Tanpa huruf/angka yang mirip (O-0, I-1) supaya kode ambil tidak salah baca.
     private const KARAKTER_KODE_AMBIL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+    // KasirService butuh PesananStatusService untuk membatalkan pesanan.
+    // Laravel otomatis membuatkan dan mengirimkannya (dependency injection).
+    public function __construct(private readonly PesananStatusService $status)
+    {
+    }
+
     /**
      * Membuat pesanan kasir lalu membayarnya.
      *
@@ -109,16 +115,19 @@ class KasirService
         });
     }
 
-    // Dipanggil saat kasir menekan "Cek pembayaran" untuk QRIS.
+    // Dipanggil saat kasir menekan "Cek pembayaran" atau saat halaman QR dibuka setelah waktu habis.
     public function periksaQris(Pembayaran $pembayaran, PembayaranQris $qris): Pesanan
     {
         return DB::transaction(function () use ($pembayaran, $qris) {
             $qris->cekStatus($pembayaran);
             $pesanan = $pembayaran->pesanan;
 
-            if ($pembayaran->status === Pembayaran::STATUS_LUNAS
-                && $pesanan->status === Pesanan::STATUS_MENUNGGU_BAYAR) {
-                $this->teruskan($pesanan);
+            if ($pesanan->status === Pesanan::STATUS_MENUNGGU_BAYAR) {
+                if ($pembayaran->status === Pembayaran::STATUS_LUNAS) {
+                    $this->teruskan($pesanan);
+                } elseif (in_array($pembayaran->status, [Pembayaran::STATUS_KEDALUWARSA, Pembayaran::STATUS_BATAL], true)) {
+                    $this->status->batalkanKarenaTidakDibayar($pesanan); // stok kembali
+                }
             }
 
             return $pesanan->fresh(['bagianLapak.item', 'pembayaran']);
