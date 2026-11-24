@@ -53,7 +53,7 @@
 
   <!-- Panel kanan -->
   <section class="form-side">
-    <form method="POST" action="" novalidate
+    <form method="POST" action="{{ route('login') }}" novalidate
           x-data="loginForm({
             email: @js(old('email', '')),
             errors: { email: @js($errors->first('email')), password: @js($errors->first('password')) }
