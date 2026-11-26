@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
+use App\Http\Controllers\Penjual\KasirController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanKantinController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,10 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     Route::put('/menu/{menu}', [KelolaMenuController::class, 'update'])->name('menu.update');
     Route::post('/menu/{menu}/habis', [KelolaMenuController::class, 'tandaiHabis'])->name('menu.habis');
     Route::post('/menu/{menu}/ketersediaan', [KelolaMenuController::class, 'ubahKetersediaan'])->name('menu.ketersediaan');
+    Route::get('/kasir', [KasirController::class, 'index'])->name('kasir.index');
+    Route::post('/kasir', [KasirController::class, 'store'])->name('kasir.store');
+    Route::get('/kasir/qris/{pembayaran}', [KasirController::class, 'qris'])->name('kasir.qris');
+    Route::post('/kasir/qris/{pembayaran}/cek', [KasirController::class, 'cekQris'])->name('kasir.qris.cek');
 });
 
 // === PENGELOLA (Tugas 1) ===
