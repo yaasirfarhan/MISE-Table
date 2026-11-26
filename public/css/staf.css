@@ -1,6 +1,6 @@
 :root{
   --navy-900:#040c1e; --navy-800:#1a2235; --oranye:#e95d29; --oranye-muda:#ffdbd0;
-  --sekunder:#545e76; --redup:#8189a1; --latar:#f0efeb; --latar-2:#f4f3f0; --isian:#efeeeb; --garis:#e9e8e5;
+  --pad:clamp(16px,3.4vw,48px);--sekunder:#545e76; --redup:#8189a1; --latar:#f0efeb; --latar-2:#f4f3f0; --isian:#efeeeb; --garis:#e9e8e5;
   --hijau:#15803d; --sisi:264px;
 }
 *{box-sizing:border-box;margin:0}
@@ -12,18 +12,25 @@ h1{font-size:2.25rem;font-weight:800;letter-spacing:-.04em;line-height:1.1}
 button{font:inherit}
 
 /* ---- kerangka ---- */
-.app{display:grid;grid-template-columns:var(--sisi) 1fr;min-height:100vh}
-.side{background:var(--navy-800);color:#aab2c5;padding:26px 16px;position:sticky;top:0;height:100vh}
+.app{min-height:100vh;min-height:100dvh}
+.side{position:fixed;inset:0 auto 0 0;width:var(--sisi);height:100vh;height:100dvh;overflow-y:auto;z-index:40;display:flex;flex-direction:column;background:var(--navy-800);color:#aab2c5;padding:26px 16px 20px}
 .logo{display:flex;align-items:center;gap:12px;color:#fff;font-weight:700;font-size:1.3rem;letter-spacing:-.02em;padding:0 8px 30px}
 .logo i{width:38px;height:38px;border-radius:12px;background:var(--oranye);display:grid;place-items:center}
 .logo .ic{stroke:#fff;stroke-width:2.2;width:22px;height:22px}
-.nav{display:grid;gap:6px}
+.nav{display:grid;gap:6px;align-content:start}
+.side-bawah{margin-top:auto;padding-top:20px}
+.nav-keluar{display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border:0;border-radius:14px;background:none;color:#aab2c5;font-weight:500;font-size:1rem;cursor:pointer;text-align:left}
+.nav-keluar:hover{background:#2a3349;color:#fff}
+.tirai{display:none}
 .nav a{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:14px;color:#aab2c5;text-decoration:none;font-weight:500;font-size:1rem}
 .nav a:hover{color:#fff}
 .nav a.on{background:#2a3349;color:#fff}
-.main{min-width:0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 48px}
-.crumb{display:flex;align-items:center;gap:8px;color:var(--sekunder);font-weight:500}
+.main{margin-left:var(--sisi);min-width:0}
+.kiri{display:flex;align-items:center;gap:12px;min-width:0}
+.burger{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px var(--pad)}
+.crumb{display:flex;align-items:center;gap:8px;color:var(--sekunder);font-weight:500;min-width:0;white-space:nowrap}
+.crumb b{overflow:hidden;text-overflow:ellipsis}
 .crumb span{color:var(--redup)} .crumb b{color:var(--navy-900);font-weight:600}
 .akun{position:relative;display:flex;align-items:center;gap:16px}
 .garis-v{width:1px;height:36px;background:#d8d6d1}
@@ -33,7 +40,7 @@ button{font:inherit}
 .profil b{display:block;font-size:1rem;font-weight:700}
 .profil small{display:block;color:var(--sekunder);font-weight:600;font-size:.8rem}
 .avatar{width:48px;height:48px;border-radius:50%;background:var(--navy-900);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
-.content{padding:8px 48px 56px;max-width:1360px}
+.content{padding:8px var(--pad) 56px;max-width:1360px;margin-inline:auto}
 .flash{margin-bottom:16px;padding:12px 18px;border-radius:14px;background:#dcf0e2;color:var(--hijau);font-weight:600}
 
 /* ---- judul & tombol ---- */
@@ -51,7 +58,7 @@ button{font:inherit}
 .info b{font-size:1.02rem;font-weight:600} .info p{margin-top:2px}
 .sandi{margin-top:20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff7e6;border:1px solid #f1d58a;color:#6b4a06;border-radius:16px;padding:16px 20px}
 .sandi code{font-family:'JetBrains Mono',monospace;font-size:1.15rem;font-weight:700;letter-spacing:.08em;background:#fff;border-radius:10px;padding:8px 14px;user-select:all}
-.stat{margin-top:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.stat{margin-top:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .kartu{background:#fff;border-radius:20px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 1px 2px rgba(4,12,30,.04)}
 .kartu small{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--sekunder)}
 .kartu p{margin-top:6px;color:var(--sekunder);font-weight:600}
@@ -66,11 +73,11 @@ button{font:inherit}
 .cari{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;height:48px;padding:0 16px;flex:1;max-width:560px;color:var(--sekunder)}
 .cari input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;color:var(--navy-900)}
 .tabs{display:flex;gap:4px;background:var(--isian);border-radius:12px;padding:4px}
-.tabs button{border:0;background:none;border-radius:9px;padding:8px 16px;font-weight:600;color:var(--sekunder);cursor:pointer}
+.tabs button{white-space:nowrap;border:0;background:none;border-radius:9px;padding:8px 16px;font-weight:600;color:var(--sekunder);cursor:pointer}
 .tabs button.on{background:#fff;color:var(--navy-900);box-shadow:0 1px 2px rgba(4,12,30,.08)}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
-th{background:#ebeae6;text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--sekunder);font-weight:600;padding:16px 20px}
-td{background:#fff;padding:18px 20px;border-top:1px solid var(--garis);vertical-align:middle}
+th{background:#ebeae6;text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--sekunder);font-weight:600;padding:16px}
+td{background:#fff;padding:18px 16px;border-top:1px solid var(--garis);vertical-align:middle}
 tr.perlu td{background:#ebe9e5}
 .kanan{text-align:right}
 .no{display:inline-grid;place-items:center;min-width:42px;height:42px;border-radius:12px;background:var(--isian);font-weight:800;font-size:1.1rem}
@@ -125,16 +132,46 @@ tr.perlu .no{background:none;color:var(--sekunder)}
 .dialog-aksi .putih{background:var(--isian)}
 
 /* ---- responsif ---- */
-@media (max-width:1100px){
-  .stat{grid-template-columns:repeat(2,1fr)}
+@media (min-width:1440px){
+  .stat{grid-template-columns:repeat(4,1fr)}
 }
-@media (max-width:900px){
-  .app{grid-template-columns:1fr}
-  .side{position:static;height:auto;padding:16px}
-  .logo{padding-bottom:14px}
-  .nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}
-  .top,.content{padding-left:20px;padding-right:20px}
-  .judul{flex-direction:column}
-  .tabel{overflow-x:auto} table{min-width:900px}
+@media (max-width:1024px){
+  .side{transform:translateX(-100%);transition:transform .22s ease;box-shadow:none}
+  .side.buka{transform:none;box-shadow:12px 0 40px rgba(4,12,30,.35)}
+  .tirai{display:block;position:fixed;inset:0;background:rgba(4,12,30,.5);z-index:35}
+  .main{margin-left:0}
+  .burger{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:12px;background:#fff;color:var(--navy-800);cursor:pointer;flex:none}
+}
+@media (max-width:820px){
+  /* tabel lapak menjadi kartu */
+  .tabel colgroup,.tabel thead{display:none}
+  .tabel table,.tabel tbody,.tabel tr,.tabel td{display:block}
+  .tabel tr{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;padding:16px;background:#fff;border-top:1px solid var(--garis)}
+  .tabel tr.perlu{background:#ebe9e5}
+  .tabel td{background:none!important;border:0;padding:0;text-align:left}
+  .tabel td.c-lapak{grid-column:2}
+  .tabel td.c-akun,.tabel td.c-status,.tabel td.c-menu,.tabel td.c-aksi{grid-column:1 / -1}
+  .tabel .aksi{justify-content:flex-start}
+  .tabel .pop{right:auto;left:0}
+  .bar{padding:16px}
+  .cari{max-width:none}
+  .tabs{overflow-x:auto;max-width:100%}
+}
+@media (max-width:640px){
+  h1{font-size:1.75rem}
+  .judul{flex-direction:column;gap:16px}
+  .aksi-judul{width:100%}
+  .aksi-judul .btn{flex:1}
+  .ket{font-size:.95rem}
+  .stat{grid-template-columns:repeat(2,1fr);gap:12px}
+  .kartu{padding:16px}
+  .kartu .tile{display:none}
+  .kartu p b{font-size:1.9rem}
+  .info{padding:16px}
+  .profil>span{display:none}
+  .garis-v{display:none}
+  .pop{width:min(340px,calc(100vw - 32px))}
+  .kaki{padding:16px}
+  .dialog{padding:22px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

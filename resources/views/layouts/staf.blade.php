@@ -50,11 +50,12 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="i-report" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M9 16v-5M13 16V8M17 16v-3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/></symbol>
 </svg>
 
-<div class="app">
-  <aside class="side">
+<div class="app" x-data="{ menu: false }" x-on:keydown.escape.window="menu = false">
+  <aside class="side" x-bind:class="{ buka: menu }">
     <div class="logo"><i><svg class="ic"><use href="#i-logo"/></svg></i>Mise Table</div>
     <nav class="nav" aria-label="Menu utama">
       @foreach ($menu as [$label, $href, $pola, $ikon])
@@ -64,11 +65,15 @@
       @endforeach
     </nav>
   </aside>
+  <div class="tirai" x-show="menu" x-cloak x-transition.opacity x-on:click="menu = false"></div>
 
   <div class="main">
     <header class="top">
-      <div class="crumb">
+      <div class="kiri">
+        <button type="button" class="burger" x-on:click="menu = true" aria-label="Buka menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+        <div class="crumb">
         <svg class="ic"><use href="#i-building"/></svg>{{ $namaKantin }}<span>/</span><b>{{ $u->adalahPengelola() ? 'Panel Pengelola' : 'Panel Penjual' }}</b>
+      </div>
       </div>
 
       <div class="akun" x-data="{ o: false }" x-on:click.outside="o = false" x-on:keydown.escape.window="o = false">

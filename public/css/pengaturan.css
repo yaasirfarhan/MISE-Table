@@ -1,0 +1,59 @@
+/* A-03 Pengaturan kantin (melengkapi staf.css) */
+.set{max-width:980px;margin:0 auto}
+.set .ket{max-width:none}
+.set form{margin-top:26px;display:grid;gap:22px}
+.sek{background:#fff;border-radius:28px;padding:32px;display:grid;gap:22px}
+.sek header{display:flex;align-items:center;gap:16px}
+.sek .tile{width:56px;height:56px;border-radius:16px;background:var(--isian);color:var(--navy-800);display:grid;place-items:center;flex:none}
+.sek header h2{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}
+.sek header p{color:var(--sekunder);margin-top:2px}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sek label{display:grid;gap:8px;font-weight:600;align-content:start}
+.sek input[type=text],.sek input[type=time]{width:100%;height:52px;border:1px solid transparent;border-radius:14px;background:var(--latar-2);padding:0 18px;font:inherit;font-size:1.05rem;color:var(--navy-900)}
+.sek input:focus{outline:0;border-color:var(--navy-800);background:#fff}
+.jam{position:relative;display:block}
+.jam input::-webkit-calendar-picker-indicator{display:none}
+.jam input{padding-right:110px!important}
+.jam em{position:absolute;right:56px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--sekunder);font-weight:600;pointer-events:none}
+.jam .ic{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--sekunder);pointer-events:none}
+.catatan{display:flex;gap:12px;align-items:center;background:var(--latar-2);border-radius:14px;padding:16px 18px;color:var(--sekunder)}
+.err{color:#ba1a1a;font-weight:500}
+
+.batas{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:var(--latar-2);border-radius:18px;padding:22px 26px}
+.batas p{color:var(--sekunder);margin-top:2px}
+.stepper{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 14px;box-shadow:0 1px 2px rgba(4,12,30,.06)}
+.stepper button{border:0;background:none;width:40px;height:40px;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--navy-900)}
+.stepper button:hover:not(:disabled){background:var(--isian)}
+.stepper button:disabled{opacity:.3;cursor:not-allowed}
+.stepper span{min-width:96px;text-align:center;color:var(--sekunder);font-weight:600}
+.stepper span b{font-size:1.6rem;color:var(--navy-900);font-weight:700;margin-right:4px}
+
+.cek{display:flex!important;grid-template-columns:none;align-items:flex-start;gap:16px;padding:4px 6px;cursor:pointer;font-weight:400!important}
+.cek input[type=checkbox]{appearance:none;width:34px;height:34px;border-radius:10px;border:2px solid var(--garis);background:#fff;flex:none;margin-top:2px;cursor:pointer;display:grid;place-items:center}
+.cek input[type=checkbox]:checked{background:var(--navy-800);border-color:var(--navy-800)}
+.cek input[type=checkbox]:checked::after{content:"";width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.cek input[type=checkbox]:focus-visible{outline:3px solid var(--oranye);outline-offset:2px}
+.cek b{display:block;font-weight:600;font-size:1.05rem}
+.cek small{display:block;color:var(--sekunder);margin-top:2px;font-size:.95rem;line-height:1.45}
+
+.bar-simpan{position:sticky;bottom:20px;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--navy-800);color:#e7eaf2;border-radius:99px;padding:14px 18px 14px 28px;box-shadow:0 14px 36px rgba(4,12,30,.25)}
+.bar-simpan>span{display:flex;align-items:center;gap:12px}
+.bar-simpan>div{display:flex;align-items:center;gap:12px}
+.titik{width:10px;height:10px;border-radius:50%;background:var(--oranye)}
+.titik.mati{background:#6b7491}
+.bar-simpan .batal{border:0;background:none;color:#fff;font-weight:600;cursor:pointer;padding:10px 16px;border-radius:99px}
+.bar-simpan .batal:disabled{opacity:.4;cursor:not-allowed}
+.bar-simpan .simpan{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--oranye);color:#fff;font-weight:700;padding:14px 26px;border-radius:99px;cursor:pointer}
+.bar-simpan .simpan:disabled{opacity:.5;cursor:not-allowed}
+.bar-simpan button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+@media (max-width:760px){
+  .dua{grid-template-columns:1fr}
+  .sek{padding:22px;border-radius:22px}
+  .sek header{align-items:flex-start}
+  .batas{padding:18px}
+  .stepper{width:100%;justify-content:space-between}
+  .bar-simpan{border-radius:22px;padding:14px 16px;bottom:12px}
+  .bar-simpan>div{width:100%}
+  .bar-simpan .simpan{flex:1;justify-content:center}
+}

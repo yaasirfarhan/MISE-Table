@@ -58,7 +58,7 @@
 
     <div class="tabel">
       <table>
-        <colgroup><col style="width:92px"><col><col style="width:27%"><col style="width:200px"><col style="width:140px"><col style="width:210px"></colgroup>
+        <colgroup><col style="width:80px"><col><col style="width:24%"><col style="width:180px"><col style="width:120px"><col style="width:200px"></colgroup>
         <thead>
           <tr><th>No. Lapak</th><th>Lapak</th><th>Akun penjual</th><th>Status operasional</th><th>Menu aktif</th><th class="kanan">Aksi</th></tr>
         </thead>
@@ -68,9 +68,9 @@
                 data-cari="{{ Str::lower($l['nomor'].' '.$l['nama'].' '.$l['penjual'].' '.$l['email']) }}"
                 data-buka="{{ $l['buka'] ? 1 : 0 }}" data-perlu="{{ $l['perlu'] ? 1 : 0 }}"
                 x-show="cocok($el)">
-              <td><span class="no">{{ $l['nomor'] }}</span></td>
+              <td class="c-no"><span class="no">{{ $l['nomor'] }}</span></td>
 
-              <td>
+              <td class="c-lapak">
                 <div class="lapak">
                   @if ($l['foto'])
                     <img src="{{ asset('storage/'.$l['foto']) }}" alt="" loading="lazy">
@@ -81,7 +81,7 @@
                 </div>
               </td>
 
-              <td>
+              <td class="c-akun">
                 <div class="akun-p">
                   <span>{{ $l['email'] }}@unless ($l['perlu']) <svg class="ic ver" aria-label="Akun aktif"><use href="#i-check"/></svg>@endunless</span>
                   <small>{{ $l['penjual'] }}</small>
@@ -91,7 +91,7 @@
                 </div>
               </td>
 
-              <td>
+              <td class="c-status">
                 <form class="status" method="POST" action="{{ route('pengelola.lapak.status', $l['id']) }}">
                   @csrf @method('PATCH')
                   <input type="hidden" name="status" value="{{ $l['buka'] ? 'tutup' : 'buka' }}">
@@ -100,9 +100,9 @@
                 </form>
               </td>
 
-              <td><span class="mn"><svg class="ic"><use href="#i-utensils"/></svg>{{ $l['menu'] }} Menu</span></td>
+              <td class="c-menu"><span class="mn"><svg class="ic"><use href="#i-utensils"/></svg>{{ $l['menu'] }} Menu</span></td>
 
-              <td class="kanan">
+              <td class="kanan c-aksi">
                 <div class="aksi">
                   @if ($l['perlu'])
                     <form method="POST" action="{{ route('pengelola.lapak.reset-sandi', $l['id']) }}">

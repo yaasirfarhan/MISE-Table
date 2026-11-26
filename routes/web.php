@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PengaturanKantinController;
 use Illuminate\Support\Facades\Route;
 require __DIR__ . '/pelanggan.php';
 
@@ -27,7 +29,6 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
 
 // === PENGELOLA (Tugas 1) ===
 Route::prefix('pengelola')->name('pengelola.')->middleware(['auth', 'peran:pengelola'])->group(function () {
-
     // A-01 Kelola lapak → /pengelola/lapak, nama pengelola.lapak.*
     Route::controller(LapakController::class)->prefix('lapak')->name('lapak.')->group(function () {
         Route::get('/', 'index')->name('index');
@@ -37,10 +38,10 @@ Route::prefix('pengelola')->name('pengelola.')->middleware(['auth', 'peran:penge
         Route::patch('{lapak}/status', 'ubahStatus')->name('status');
         Route::post('{lapak}/reset-sandi', 'resetSandi')->middleware('throttle:10,1')->name('reset-sandi');
     });
-
-    // Sementara, sampai A-02 (Tugas 5) dan A-03 dibuat.
-    Route::view('laporan', 'pengelola.segera', ['judul' => 'Laporan kantin'])->name('laporan');
-    Route::view('pengaturan', 'pengelola.segera', ['judul' => 'Pengaturan kantin'])->name('pengaturan');
+    Route::get('laporan', [LaporanController::class, 'index'])->name('laporan');
+    Route::get('laporan/unduh', [LaporanController::class, 'unduh'])->name('laporan.unduh');
+    Route::get('pengaturan', [PengaturanKantinController::class, 'edit'])->name('pengaturan');
+    Route::put('pengaturan', [PengaturanKantinController::class, 'update'])->name('pengaturan.update');
 });
 
 /*

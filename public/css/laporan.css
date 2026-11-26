@@ -1,0 +1,80 @@
+/* A-02 Laporan kantin (melengkapi staf.css) */
+.tabs a{border-radius:9px;padding:8px 16px;font-weight:600;color:var(--sekunder);text-decoration:none;white-space:nowrap}
+.tabs a.on{background:#fff;color:var(--navy-900);box-shadow:0 1px 2px rgba(4,12,30,.08)}
+.judul .aksi-judul{align-items:center}
+.redup{color:var(--redup)}
+
+.lap-stat{margin-top:24px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.lk{position:relative;overflow:hidden;background:#fff;border-radius:20px;padding:22px 24px;min-height:150px}
+.lk::after{content:"";position:absolute;right:-20px;bottom:-34px;width:96px;height:96px;border-radius:50%;background:#eef0fb}
+.lk.grup::after{background:#ece6e2}
+.lk small{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--sekunder)}
+.lk .ik{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:12px;background:#e8ecfb;display:grid;place-items:center;color:var(--navy-800)}
+.lk .ik.o{background:#efe3dc;color:var(--oranye)}
+.lk strong{display:block;margin-top:16px;font-size:clamp(1.4rem,1.7vw,2.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.lk strong span{font-size:1.15rem;font-weight:600;color:var(--sekunder);letter-spacing:0}
+.lk p{position:relative;z-index:1;margin-top:10px;color:var(--sekunder)}
+.lk p b{color:var(--navy-900)}
+.delta{display:inline-flex;align-items:center;gap:4px;background:#dcf0e2;color:var(--hijau);font-weight:700;font-size:.8rem;padding:2px 8px;border-radius:8px;margin-right:8px}
+.delta .ic{width:14px;height:14px}
+.delta.turun{background:#fde4e0;color:#ba1a1a}
+.lk p.ok{color:var(--hijau);font-weight:600}
+.lk p.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hijau);margin-right:8px}
+
+.lap-grid{margin-top:22px;display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
+.kt{background:#fff;border-radius:24px;padding:26px 28px}
+.kt h2{font-size:1.3rem;font-weight:700;letter-spacing:-.02em}
+.kt .sub{margin-top:3px;color:var(--sekunder)}
+
+/* grafik batang */
+.batang{display:flex;gap:10px;height:300px;margin-top:20px}
+.kolom{flex:1;min-width:0;display:flex;flex-direction:column}
+.area{flex:1;min-height:0;padding-top:30px;display:flex;align-items:flex-end;justify-content:center}
+.tg{position:relative;width:min(66px,72%);background:var(--navy-800);border-radius:12px 12px 4px 4px;transition:height .2s}
+.tg.rendah{background:#586079}
+.tg.now{background:var(--oranye)}
+.nilai{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--oranye);font-weight:700;font-size:.8rem}
+.lbl{margin-top:14px;text-align:center;color:var(--sekunder);font-weight:500;min-height:38px}
+.lbl span{display:block}
+.lbl small{display:block;font-weight:700;font-size:.75rem;color:var(--sekunder)}
+.lbl.now{color:var(--navy-900)} .lbl.now small{color:var(--oranye)}
+.lbl.sembunyi{visibility:hidden}
+
+/* komposisi pembayaran */
+.tumpuk{display:flex;height:38px;margin-top:26px;border-radius:12px;overflow:hidden;gap:2px;color:#fff;font-weight:700;font-size:.85rem}
+.tumpuk span{display:grid;place-items:center;min-width:0}
+.tumpuk .qris{background:var(--navy-800)} .tumpuk .tunai{background:#586079}
+.legenda{display:flex;justify-content:space-between;margin-top:10px;color:var(--sekunder);font-weight:600;font-size:.85rem}
+.metode{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:14px;background:var(--latar-2);border-radius:14px;padding:14px 16px}
+.metode b{display:block;font-weight:600} .metode small{display:block;color:var(--sekunder);font-weight:600;font-size:.8rem}
+.metode .kanan{text-align:right}
+.kotak{width:18px;height:18px;border-radius:5px}
+.kotak.qris{background:var(--navy-800)} .kotak.tunai{background:#586079}
+.kosong-k{margin-top:24px;color:var(--sekunder)}
+
+/* peringkat omzet */
+.peringkat{margin-top:22px}
+.kepala{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:22px}
+.chip{background:var(--isian);color:var(--sekunder);border-radius:99px;padding:4px 12px;font-weight:600;font-size:.8rem;white-space:nowrap}
+.baris-r{padding:12px 10px;border-radius:14px}
+.baris-r.sorot{background:#fff4ee;outline:2px solid var(--oranye-muda)}
+.baris-r .atas{display:flex;justify-content:space-between;gap:16px;align-items:center;font-weight:600}
+.baris-r .atas span{display:flex;align-items:center;gap:12px;min-width:0}
+.no-r{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--isian);font-style:normal;font-size:.8rem;font-weight:700;color:var(--sekunder);flex:none}
+.no-r.emas{background:#fdeeb8;color:#8a5a00}
+.trek{height:12px;border-radius:99px;background:#eceae6;margin-top:10px;overflow:hidden}
+.trek i{display:block;height:100%;border-radius:99px;background:var(--navy-800)}
+.kontrib{margin-top:20px;color:var(--sekunder);font-size:.85rem;font-weight:600}
+.kontrib b{color:var(--navy-900)}
+
+@media (min-width:1440px){ .lap-stat{grid-template-columns:repeat(4,1fr)} }
+@media (min-width:1280px){ .lap-grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)} }
+@media (max-width:640px){
+  .lap-stat{grid-template-columns:1fr}
+  .lk{min-height:120px}
+  .kt{padding:20px}
+  .batang{gap:4px;height:260px}
+  .lbl small{font-size:.65rem}
+  .baris-r .atas{flex-wrap:wrap;gap:6px}
+  .kepala{flex-wrap:wrap}
+}
