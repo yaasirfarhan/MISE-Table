@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
 use App\Http\Controllers\Penjual\KasirController;
+use App\Http\Controllers\Penjual\PesananMasukController;
 use Illuminate\Support\Facades\Route;
 require __DIR__ . '/pelanggan.php';
 
@@ -28,6 +29,11 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     Route::post('/kasir', [KasirController::class, 'store'])->name('kasir.store');
     Route::get('/kasir/qris/{pembayaran}', [KasirController::class, 'qris'])->name('kasir.qris');
     Route::post('/kasir/qris/{pembayaran}/cek', [KasirController::class, 'cekQris'])->name('kasir.qris.cek');
+
+    // P-01 Pesanan masuk
+    Route::get('/pesanan', [PesananMasukController::class, 'index'])->name('pesanan.index');
+    Route::post('/pesanan/{bagian}/majukan', [PesananMasukController::class, 'majukan'])->name('pesanan.majukan');
+    Route::post('/pesanan/{bagian}/batal', [PesananMasukController::class, 'batal'])->name('pesanan.batal');
 });
 
 // === PENGELOLA (Tugas 1) ===
@@ -53,7 +59,6 @@ Route::prefix('pengelola')->name('pengelola.')->middleware(['auth', 'peran:penge
 | '/' akan menjadi Beranda pelanggan (M-01), tanpa middleware 'guest'.
 */
 Route::redirect('/', '/masuk');
-Route::middleware(['auth', 'peran:penjual'])->get('/penjual/pesanan', fn () => view('uji-login'));
 
 Route::get('/register', [AuthController::class, 'buatakun']);
 

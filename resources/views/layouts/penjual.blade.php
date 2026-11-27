@@ -12,7 +12,7 @@
 <body class="bg-isian font-sans text-navy-900 antialiased">
 @php
     $navPenjual = [
-        ['label' => 'Pesanan masuk', 'ikon' => 'nav-pesanan', 'url' => '#', 'aktif' => request()->routeIs('penjual.pesanan.*')],
+        ['label' => 'Pesanan masuk', 'ikon' => 'nav-pesanan', 'url' => route('penjual.pesanan.index'), 'aktif' => request()->routeIs('penjual.pesanan.*')],
         ['label' => 'Pindai QR', 'ikon' => 'nav-pindai', 'url' => '#', 'aktif' => request()->routeIs('penjual.pindai.*')],
         ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => route('penjual.kasir.index'), 'aktif' => request()->routeIs('penjual.kasir.*')],
         ['label' => 'Menu & stok', 'ikon' => 'nav-menu', 'url' => route('penjual.menu.index'), 'aktif' => request()->routeIs('penjual.menu.*')],
@@ -38,7 +38,8 @@
             @foreach ($navPenjual as $item)
                 <a href="{{ $item['url'] }}"
                    class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold tracking-[0.01em] {{ $item['aktif'] ? 'bg-navy-900 text-latar' : 'text-teks-redup hover:bg-white/5' }}">
-                    <img src="{{ asset('img/ikon/' . $item['ikon'] . '.svg') }}" alt="" class="size-4">
+                    {{-- Semua ikon dibuat putih (brightness-0 invert); yang tidak aktif diredupkan supaya sewarna teks. --}}
+                    <img src="{{ asset('img/ikon/' . $item['ikon'] . '.svg') }}" alt="" class="size-4 brightness-0 invert {{ $item['aktif'] ? '' : 'opacity-50' }}">
                     {{ $item['label'] }}
                 </a>
             @endforeach
