@@ -13,7 +13,7 @@
 @php
     $navPenjual = [
         ['label' => 'Pesanan masuk', 'ikon' => 'nav-pesanan', 'url' => route('penjual.pesanan.index'), 'aktif' => request()->routeIs('penjual.pesanan.*')],
-        ['label' => 'Pindai QR', 'ikon' => 'nav-pindai', 'url' => '#', 'aktif' => request()->routeIs('penjual.pindai.*')],
+        ['label' => 'Pindai QR', 'ikon' => 'nav-pindai', 'url' => route('penjual.pindai.index'), 'aktif' => request()->routeIs('penjual.pindai.*')],
         ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => route('penjual.kasir.index'), 'aktif' => request()->routeIs('penjual.kasir.*')],
         ['label' => 'Menu & stok', 'ikon' => 'nav-menu', 'url' => route('penjual.menu.index'), 'aktif' => request()->routeIs('penjual.menu.*')],
         ['label' => 'Rekap harian', 'ikon' => 'nav-rekap', 'url' => '#', 'aktif' => request()->routeIs('penjual.rekap.*')],

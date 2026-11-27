@@ -5,6 +5,7 @@ use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
 use App\Http\Controllers\Penjual\KasirController;
 use App\Http\Controllers\Penjual\PesananMasukController;
+use App\Http\Controllers\Penjual\PindaiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanKantinController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,10 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     Route::get('/pesanan', [PesananMasukController::class, 'index'])->name('pesanan.index');
     Route::post('/pesanan/{bagian}/majukan', [PesananMasukController::class, 'majukan'])->name('pesanan.majukan');
     Route::post('/pesanan/{bagian}/batal', [PesananMasukController::class, 'batal'])->name('pesanan.batal');
+
+    // P-02 Pindai QR kode ambil
+    Route::get('/pindai', [PindaiController::class, 'index'])->name('pindai.index');
+    Route::post('/pindai/{bagian}/serahkan', [PindaiController::class, 'serahkan'])->name('pindai.serahkan');
 });
 
 // === PENGELOLA (Tugas 1) ===
