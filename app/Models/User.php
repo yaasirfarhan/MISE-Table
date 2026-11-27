@@ -17,7 +17,7 @@ class User extends Authenticatable
 
     /** Halaman awal per peran. Tambah peran baru cukup di sini. */
     private const BERANDA = [
-        self::PERAN_PENGELOLA => '/lapak',
+        self::PERAN_PENGELOLA => '/pengelola/laporan',
         self::PERAN_PENJUAL   => '/penjual/menu',
     ];
 
