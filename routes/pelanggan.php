@@ -3,6 +3,7 @@
 use App\Http\Controllers\KantinController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\Pelanggan\GrupController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\StatusPesananController;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -60,3 +61,27 @@ Route::post('/pesanan/{token}/rating', [RatingController::class, 'simpan'])
     ->where('token', '[A-Za-z0-9]{64}')
     ->middleware('throttle:20,1')
     ->name('rating.simpan');
+
+// [DANI · Tugas 3 · M-02 Buat grup dan M-06 Gabung grup]
+// Pembatas laju per IP. Route gabung grup memakai satu ember bersama (GET cari kode dan POST gabung):
+// penebak kode mencoba banyak kode, jadi yang dibatasi adalah jumlah percobaan dari satu IP.
+// Angkanya longgar karena banyak pelanggan kantin berbagi satu WiFi.
+RateLimiter::for('gabung-grup', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
+RateLimiter::for('buat-grup', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
+
+// Kode undangan: 6 karakter tanpa I, O, 0, 1 (KodeGenerator::ALFABET).
+Route::get('/grup/buat', [GrupController::class, 'formBuat'])->name('grup.buat');
+Route::post('/grup', [GrupController::class, 'simpan'])
+    ->middleware('throttle:buat-grup')->name('grup.simpan');
+Route::get('/grup/{kode}/undangan', [GrupController::class, 'undangan'])
+    ->where('kode', '[A-HJ-NP-Z2-9]{6}')->name('grup.undangan');
+// M-05 (sementara, diganti saat M-05 dibuat)
+Route::get('/grup/{kode}', [GrupController::class, 'keranjang'])
+    ->where('kode', '[A-HJ-NP-Z2-9]{6}')->name('grup.keranjang');
+
+Route::get('/gabung', [GrupController::class, 'formGabung'])
+    ->middleware('throttle:gabung-grup')->name('grup.gabung');
+Route::get('/gabung/{kode}', [GrupController::class, 'formGabung'])
+    ->middleware('throttle:gabung-grup')->name('grup.gabung.kode');
+Route::post('/gabung/{kode}', [GrupController::class, 'gabung'])
+    ->middleware('throttle:gabung-grup')->name('grup.gabung.simpan');
