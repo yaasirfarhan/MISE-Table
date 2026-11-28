@@ -78,6 +78,27 @@ class PesananStatusService
         });
     }
 
+    // P-02: pelanggan mengambil pesanan. Kode ambil hanya boleh dipakai SEKALI.
+    public function serahkan(PesananLapak $bagian): PesananLapak
+    {
+        return DB::transaction(function () use ($bagian) {
+            // Kunci baris: dua kasir memindai kode yang sama bersamaan → hanya satu yang berhasil.
+            $bagian = PesananLapak::lockForUpdate()->findOrFail($bagian->id);
+
+            if ($bagian->kode_dipakai_pada !== null) {
+                throw new DomainException('Kode ini sudah dipakai.');
+            }
+            if ($bagian->status !== PesananLapak::STATUS_SIAP) {
+                throw new DomainException("Pesanan berstatus {$bagian->status}, belum bisa diserahkan.");
+            }
+
+            $bagian->kode_dipakai_pada = now();
+            $this->ubahStatus($bagian, PesananLapak::STATUS_SELESAI);
+
+            return $bagian;
+        });
+    }
+
     // QRIS tidak dibayar sampai batas waktu → batalkan semua bagian yang masih menunggu.
     public function batalkanKarenaTidakDibayar(Pesanan $pesanan): void
     {

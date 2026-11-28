@@ -1,0 +1,113 @@
+{{-- [DANI · Tugas 3 · M-06] Gabung grup. Satu halaman, empat keadaan yang tampil berbeda:
+     kosong (belum ada kode), ditemukan, salah (kode tidak ada), tertutup (grup sudah ditutup).
+     $keadaan: kosong | ditemukan | salah | tertutup --}}
+@extends('layouts.pelanggan')
+
+@section('judul', 'Gabung grup')
+
+@section('header')
+    <x-header-pelanggan judul="Gabung grup" keterangan="Masukkan kode atau pindai QR dari temanmu."
+        :kembali="route('beranda')" />
+@endsection
+
+@section('konten')
+<div class="mx-auto mt-4 max-w-lg pb-8" data-keadaan="{{ $keadaan }}">
+
+    {{-- Kotak kode: selalu tampil supaya pelanggan bisa mencoba kode lain --}}
+    <form method="GET" action="{{ route('grup.gabung') }}" class="rounded-2xl bg-white p-4 ring-1 ring-garis">
+        <label for="kode" class="block text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Kode undangan</label>
+        <div class="mt-1 flex gap-2">
+            <input id="kode" name="kode" type="text" value="{{ $kode }}" maxlength="12" autocomplete="off"
+                   autocapitalize="characters" spellcheck="false" placeholder="ABC234" required
+                   class="min-w-0 flex-1 rounded-xl border-0 bg-isian p-3 text-center font-mono text-lg font-bold uppercase tracking-[0.3em] text-navy-900 placeholder:text-teks-redup placeholder:font-normal">
+            <button type="submit" class="rounded-xl bg-navy-800 px-4 text-sm font-bold text-teks-di-gelap">Cari</button>
+        </div>
+        <p class="mt-2 text-[11px] text-teks-sekunder">
+            6 huruf besar dan angka. Punya QR? Pindai dengan kamera HP, tautannya langsung membuka halaman ini.
+        </p>
+    </form>
+
+    @if ($keadaan === 'salah')
+        {{-- Kode tidak ada (atau formatnya salah) --}}
+        <div role="alert" class="mt-3 rounded-2xl bg-oranye-muda p-4">
+            <p class="text-sm font-extrabold text-merah">Kode tidak ditemukan</p>
+            <p class="mt-1 text-xs text-merah">{{ $pesan }}</p>
+        </div>
+
+    @elseif ($keadaan === 'tertutup')
+        {{-- Kode ada, tapi grup sudah tidak menerima anggota --}}
+        <div role="alert" class="mt-3 rounded-2xl bg-amber-50 p-4">
+            <p class="text-sm font-extrabold text-amber-700">Grup sudah ditutup</p>
+            <p class="mt-1 text-xs text-amber-700">{{ $pesan }} Minta temanmu membuat grup baru, atau
+                <a href="{{ route('grup.buat') }}" class="font-bold underline">buat grup sendiri</a>.</p>
+        </div>
+
+    @elseif ($keadaan === 'ditemukan')
+        {{-- Grup ditemukan: ringkasan, lalu formulir nama dan email --}}
+        <section class="mt-3 rounded-2xl bg-white p-4 ring-1 ring-garis">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-green-700">Grup ditemukan</p>
+            <p class="mt-1 text-sm font-extrabold text-navy-900">Grup dari {{ $pembuat ?? 'temanmu' }}</p>
+            <dl class="mt-3 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <dt class="text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Kode</dt>
+                    <dd class="mt-0.5 font-mono font-bold text-navy-900">{{ $grup->kode }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Anggota</dt>
+                    <dd class="mt-0.5 font-mono font-bold text-navy-900">{{ $jumlah }} / {{ \App\Models\KeranjangGrup::MAKS_ANGGOTA }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Kantin</dt>
+                    <dd class="mt-0.5 text-navy-900">{{ $grup->kantin->nama }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Talangan</dt>
+                    <dd class="mt-0.5 text-navy-900">{{ $grup->izinkan_talangan ? 'Aktif' : 'Tidak aktif' }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        @if ($penuh)
+            <div role="alert" class="mt-3 rounded-2xl bg-amber-50 p-4">
+                <p class="text-sm font-extrabold text-amber-700">Grup sudah penuh</p>
+                <p class="mt-1 text-xs text-amber-700">Grup ini sudah berisi {{ \App\Models\KeranjangGrup::MAKS_ANGGOTA }} anggota, batas maksimal. Minta temanmu membuat grup baru.</p>
+            </div>
+        @else
+            @if ($errors->has('grup'))
+                <div role="alert" class="mt-3 rounded-xl bg-oranye-muda px-3 py-2 text-xs font-semibold text-merah">{{ $errors->first('grup') }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('grup.gabung.simpan', $grup->kode) }}"
+                  x-data="dataDiri(@js(['nama' => old('nama', ''), 'email' => old('email', '')]))" @submit="simpan($event)"
+                  class="mt-3 rounded-2xl bg-white p-4 ring-1 ring-garis">
+                @csrf
+
+                <label for="nama" class="block text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Nama</label>
+                <input id="nama" name="nama" type="text" x-model="nama" maxlength="60" required autocomplete="name"
+                       class="mt-1 w-full rounded-xl border-0 bg-isian p-3 text-sm text-navy-900 placeholder:text-teks-redup" placeholder="Nama kamu">
+                <p class="mt-1 text-[11px] text-teks-sekunder">Tampil ke anggota grup</p>
+                @error('nama') <p class="mt-1 text-[11px] font-semibold text-merah">{{ $message }}</p> @enderror
+
+                <label for="email" class="mt-4 block text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Email</label>
+                <input id="email" name="email" type="email" x-model="email" maxlength="120" required autocomplete="email"
+                       class="mt-1 w-full rounded-xl border-0 bg-isian p-3 text-sm text-navy-900 placeholder:text-teks-redup" placeholder="nama@email.com">
+                <p class="mt-1 text-[11px] text-teks-sekunder">Struk dan link rating dikirim ke sini</p>
+                @error('email') <p class="mt-1 text-[11px] font-semibold text-merah">{{ $message }}</p> @enderror
+
+                <button type="submit" :disabled="kirim"
+                        class="mt-5 w-full rounded-xl bg-oranye px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                    Gabung grup
+                </button>
+            </form>
+        @endif
+    @else
+        <p class="mt-3 text-center text-xs text-teks-sekunder">
+            Belum punya grup? <a href="{{ route('grup.buat') }}" class="font-bold text-navy-800 underline">Buat grup</a>
+        </p>
+    @endif
+</div>
+@endsection
+
+@push('scripts')
+    @include('pelanggan.partials.skrip-data-diri')
+@endpush

@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
 use App\Http\Controllers\Penjual\KasirController;
+use App\Http\Controllers\Penjual\PesananMasukController;
+use App\Http\Controllers\Penjual\PindaiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanKantinController;
 use App\Http\Controllers\Penjual\RekapController;
@@ -32,6 +34,15 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     Route::post('/kasir', [KasirController::class, 'store'])->name('kasir.store');
     Route::get('/kasir/qris/{pembayaran}', [KasirController::class, 'qris'])->name('kasir.qris');
     Route::post('/kasir/qris/{pembayaran}/cek', [KasirController::class, 'cekQris'])->name('kasir.qris.cek');
+
+    // P-01 Pesanan masuk
+    Route::get('/pesanan', [PesananMasukController::class, 'index'])->name('pesanan.index');
+    Route::post('/pesanan/{bagian}/majukan', [PesananMasukController::class, 'majukan'])->name('pesanan.majukan');
+    Route::post('/pesanan/{bagian}/batal', [PesananMasukController::class, 'batal'])->name('pesanan.batal');
+
+    // P-02 Pindai QR kode ambil
+    Route::get('/pindai', [PindaiController::class, 'index'])->name('pindai.index');
+    Route::post('/pindai/{bagian}/serahkan', [PindaiController::class, 'serahkan'])->name('pindai.serahkan');
     Route::get('/rekap', [RekapController::class, 'index'])->name('rekap');
     Route::get('/rekap/unduh', [RekapController::class, 'unduh'])->name('rekap.unduh');
     Route::get('/struk/{pesananLapak}', [StrukController::class, 'tampil'])->whereNumber('pesananLapak')->name('struk');
@@ -60,7 +71,6 @@ Route::prefix('pengelola')->name('pengelola.')->middleware(['auth', 'peran:penge
 | '/' akan menjadi Beranda pelanggan (M-01), tanpa middleware 'guest'.
 */
 Route::redirect('/', '/masuk');
-Route::middleware(['auth', 'peran:penjual'])->get('/penjual/pesanan', fn () => view('uji-login'));
 
 Route::get('/register', [AuthController::class, 'buatakun']);
 

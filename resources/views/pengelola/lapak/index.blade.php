@@ -31,11 +31,6 @@
     </div>
   @endif
 
-  <div class="info">
-    <svg class="ic"><use href="#i-info"/></svg>
-    <div><b>Integrasi Otomatis Data Lapak</b><p>Nama dan nomor lapak dipakai otomatis di menu pelanggan, kasir, struk cetak, serta halaman ambil pesanan meja kolektif.</p></div>
-  </div>
-
   <div class="stat">
     <div class="kartu"><div><small>Total lapak</small><p><b>{{ $ringkas['total'] }}</b> Terdaftar</p></div><i class="tile abu"><svg class="ic"><use href="#i-store"/></svg></i></div>
     <div class="kartu"><div><small>Lapak buka</small><p><b>{{ $ringkas['buka'] }}</b> Aktif Layani</p></div><i class="tile biru"><svg class="ic"><use href="#i-store"/></svg></i></div>

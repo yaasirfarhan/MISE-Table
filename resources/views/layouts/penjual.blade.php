@@ -25,7 +25,7 @@
     $navPenjual = [
         ['label' => 'Pesanan masuk', 'ikon' => 'nav-pesanan', 'url' => '#', 'aktif' => request()->routeIs('penjual.pesanan.*')],
         ['label' => 'Pindai QR', 'ikon' => 'nav-pindai', 'url' => '#', 'aktif' => request()->routeIs('penjual.pindai.*')],
-        ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => route('penjual.kasir.index'), 'aktif' => request()->routeIs('penjual.kasir.*', 'penjual.struk*')],
+        ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => route('penjual.kasir.index'), 'aktif' => request()->routeIs('penjual.kasir.*')],
         ['label' => 'Menu & stok', 'ikon' => 'nav-menu', 'url' => route('penjual.menu.index'), 'aktif' => request()->routeIs('penjual.menu.*')],
         ['label' => 'Rekap harian', 'ikon' => 'nav-rekap', 'url' => route('penjual.rekap'), 'aktif' => request()->routeIs('penjual.rekap*')],
     ];
@@ -48,15 +48,7 @@
             @foreach ($navPenjual as $item)
                 <a href="{{ $item['url'] }}" @if ($item['aktif']) aria-current="page" @endif
                    class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold tracking-[0.01em] {{ $item['aktif'] ? 'bg-navy-900 text-latar' : 'text-teks-redup hover:bg-white/5' }}">
-                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        @switch($item['ikon'])
-                            @case('nav-pesanan') <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/> @break
-                            @case('nav-pindai') <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/> @break
-                            @case('nav-kasir') <rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/> @break
-                            @case('nav-menu') <path d="M5 3l7 7M12 3L5 10M8.5 10.5V21M18 3c-2.2 1.6-3 5-2 8h2v10"/> @break
-                            @case('nav-rekap') <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/> @break
-                        @endswitch
-                    </svg>
+                    <img src="{{ asset('img/ikon/' . $item['ikon'] . '.svg') }}" alt="" class="size-4">
                     {{ $item['label'] }}
                     @if ($item['ikon'] === 'nav-pesanan' && $antre > 0)
                         <em class="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-[#5a1d06] px-1.5 text-[0.78rem] font-bold not-italic text-[#ffb59a]">{{ $antre }}</em>
