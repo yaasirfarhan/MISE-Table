@@ -44,9 +44,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Staf yang sudah login lalu membuka /masuk → beranda sesuai perannya
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()->beranda());
 
-        // Hanya jika demo lewat ngrok/proxy HTTPS (agar IP asli & cookie aman terbaca).
-        // Jangan aktifkan jika server diakses langsung: IP bisa dipalsukan dan throttle sia-sia.
-        // $middleware->trustProxies(at: '*');
+        // Hanya jika demo lewat ngrok/proxy HTTPS (agar IP asli, https, dan cookie aman terbaca).
+        // Nyalakan dengan TRUST_PROXIES=true di .env. Jangan aktifkan jika server diakses langsung:
+        // IP bisa dipalsukan dan throttle sia-sia.
+        if (env('TRUST_PROXIES', false)) {
+            $middleware->trustProxies(at: '*');
+        }
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
