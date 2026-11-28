@@ -35,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['peran' => cekrole::class]);
 
+        // Webhook Midtrans dipanggil server Midtrans (tanpa token CSRF). Keamanannya lewat signature_key.
+        $middleware->validateCsrfTokens(except: ['midtrans/notifikasi']);
+
         // Tamu yang membuka halaman staf → halaman masuk
         $middleware->redirectGuestsTo(fn () => route('login'));
 

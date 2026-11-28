@@ -47,4 +47,10 @@ class Pembayaran extends Model
     {
         return $this->belongsTo(AnggotaGrup::class, 'anggota_grup_id');
     }
+
+    // Talangan: anggota yang benar-benar membayar (pembuat grup). Null = dibayar pemiliknya.
+    public function pembayar(): BelongsTo
+    {
+        return $this->belongsTo(AnggotaGrup::class, 'dibayar_oleh_anggota_id');
+    }
 }

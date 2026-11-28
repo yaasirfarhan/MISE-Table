@@ -32,31 +32,47 @@ class PembayaranQris implements MetodePembayaran
         return Pembayaran::METODE_QRIS;
     }
 
-    // Minta Midtrans membuat QRIS, lalu catat pembayaran berstatus "menunggu".
+    // Kasir (Tugas 4): buat catatan pembayaran baru lalu minta QRIS ke Midtrans.
     public function bayar(Pesanan $pesanan): Pembayaran
     {
-        // order_id di Midtrans harus unik setiap kali charge,
-        // jadi diberi akhiran jam supaya QRIS ulang (setelah kedaluwarsa) tidak bentrok.
-        $orderId = $pesanan->nomor_transaksi . '-Q' . now()->format('His');
+        $pembayaran = $pesanan->pembayaran()->create([
+            'metode'      => $this->metode(),
+            'jumlah'      => $pesanan->total,
+            'status'      => Pembayaran::STATUS_MENUNGGU,
+            'batas_bayar' => now()->addMinutes(self::MASA_BERLAKU_MENIT),
+        ]);
+
+        return $this->tagih($pembayaran);
+    }
+
+    // [Tugas 3 · M-07] Minta QRIS untuk tagihan yang SUDAH ada (dibuat CheckoutSolo/CheckoutGrup).
+    // Masa berlaku QR disamakan dengan batas bayar tagihan, jadi QR mati bersamaan dengan batasnya.
+    public function tagih(Pembayaran $pembayaran): Pembayaran
+    {
+        // order_id di Midtrans harus unik setiap kali charge. Grup: satu pesanan punya banyak
+        // tagihan, jadi id tagihan ikut dipakai.
+        $orderId = $pembayaran->pesanan->nomor_transaksi . '-' . $pembayaran->id . '-Q' . now()->format('His');
+        $menit = $pembayaran->batas_bayar
+            ? max(1, (int) ceil(now()->diffInSeconds($pembayaran->batas_bayar, false) / 60))
+            : self::MASA_BERLAKU_MENIT;
 
         $data = $this->kirim('post', '/v2/charge', [
             'payment_type'        => 'qris',
-            'transaction_details' => ['order_id' => $orderId, 'gross_amount' => $pesanan->total],
+            'transaction_details' => ['order_id' => $orderId, 'gross_amount' => (int) $pembayaran->jumlah],
             'qris'                => ['acquirer' => 'gopay'],
-            'custom_expiry'       => ['expiry_duration' => self::MASA_BERLAKU_MENIT, 'unit' => 'minute'],
+            'custom_expiry'       => ['expiry_duration' => $menit, 'unit' => 'minute'],
         ]);
 
         $this->urlGambarQr = $this->ambilUrlQr($data['actions'] ?? []);
 
-        return $pesanan->pembayaran()->create([
-            'metode'                  => $this->metode(),
-            'jumlah'                  => $pesanan->total,
-            'status'                  => Pembayaran::STATUS_MENUNGGU,
+        $pembayaran->update([
             'midtrans_order_id'       => $orderId,
             'midtrans_transaction_id' => $data['transaction_id'] ?? null,
             'qris_string'             => $data['qr_string'] ?? null,
-            'batas_bayar'             => now()->addMinutes(self::MASA_BERLAKU_MENIT),
+            'batas_bayar'             => $pembayaran->batas_bayar ?? now()->addMinutes($menit),
         ]);
+
+        return $pembayaran;
     }
 
     // Tanya Midtrans: QRIS ini sudah dibayar belum? Lalu perbarui catatannya.
@@ -68,21 +84,71 @@ class PembayaranQris implements MetodePembayaran
 
         $data = $this->kirim('get', "/v2/{$pembayaran->midtrans_order_id}/status");
 
-        $pembayaran->status = match ($data['transaction_status']) {
-            'settlement', 'capture'     => Pembayaran::STATUS_LUNAS,
-            'expire'                    => Pembayaran::STATUS_KEDALUWARSA,
-            'cancel', 'deny', 'failure' => Pembayaran::STATUS_BATAL,
-            default                     => Pembayaran::STATUS_MENUNGGU,
-        };
+        $pembayaran->status = self::statusDari($data['transaction_status']);
 
         if ($pembayaran->status === Pembayaran::STATUS_LUNAS) {
             $pembayaran->dibayar_pada = now();
-            $pembayaran->nomor_struk  = 'ST-' . $pembayaran->pesanan->nomor_transaksi;
+            $pembayaran->nomor_struk  = self::nomorStruk($pembayaran);
         }
 
         $pembayaran->save();
 
         return $pembayaran;
+    }
+
+    // [Tugas 3] Tanya status ke Midtrans TANPA menyimpan apa pun. Penyimpanan diserahkan ke
+    // PenyelesaianPesanan::catatHasil(), yang mengunci baris dan menolak perubahan ganda.
+    public function statusMidtrans(Pembayaran $pembayaran): string
+    {
+        $data = $this->kirim('get', "/v2/{$pembayaran->midtrans_order_id}/status");
+
+        return self::statusDari($data['transaction_status']);
+    }
+
+    // Batalkan QRIS di Midtrans (dipakai "Batalkan bagianku"), supaya QR lama tidak bisa dibayar lagi.
+    // Gagal membatalkan tidak apa-apa: QR tetap mati sendiri saat batas bayar habis.
+    public function batalkan(Pembayaran $pembayaran): void
+    {
+        if (! $pembayaran->midtrans_order_id) {
+            return;
+        }
+
+        try {
+            $this->kirim('post', "/v2/{$pembayaran->midtrans_order_id}/cancel");
+        } catch (RuntimeException) {
+            // sudah kedaluwarsa / sudah dibatalkan di Midtrans
+        }
+    }
+
+    // Satu tempat yang menerjemahkan status Midtrans ke status pembayaran kita.
+    // Dipakai cekStatus() dan webhook, supaya keduanya pasti sama.
+    public static function statusDari(string $statusMidtrans): string
+    {
+        return match ($statusMidtrans) {
+            'settlement', 'capture'     => Pembayaran::STATUS_LUNAS,
+            'expire'                    => Pembayaran::STATUS_KEDALUWARSA,
+            'cancel', 'deny', 'failure' => Pembayaran::STATUS_BATAL,
+            default                     => Pembayaran::STATUS_MENUNGGU,
+        };
+    }
+
+    // Nomor struk unik per tagihan. Grup punya beberapa tagihan dalam satu pesanan.
+    public static function nomorStruk(Pembayaran $pembayaran): string
+    {
+        return 'ST-' . $pembayaran->pesanan->nomor_transaksi
+            . ($pembayaran->anggota_grup_id ? '-' . $pembayaran->anggota_grup_id : '');
+    }
+
+    // Webhook asli dari Midtrans membawa signature_key =
+    // SHA512(order_id + status_code + gross_amount + server key). Pihak lain tidak tahu server key,
+    // jadi tidak bisa memalsukan notifikasi "lunas".
+    public function tandaTanganSah(array $notifikasi): bool
+    {
+        $harapan = hash('sha512',
+            ($notifikasi['order_id'] ?? '') . ($notifikasi['status_code'] ?? '')
+            . ($notifikasi['gross_amount'] ?? '') . $this->serverKey);
+
+        return hash_equals($harapan, (string) ($notifikasi['signature_key'] ?? ''));
     }
 
     // URL gambar QR dari charge terakhir (dipakai untuk simulator Sandbox).

@@ -7,15 +7,24 @@ use App\Http\Requests\BuatGrupRequest;
 use App\Http\Requests\GabungGrupRequest;
 use App\Models\AnggotaGrup;
 use App\Models\Kantin;
+use App\Models\ItemKeranjangGrup;
 use App\Models\KeranjangGrup;
+use App\Models\Menu;
+use App\Models\Pesanan;
+use App\Services\Checkout\CheckoutGagal;
+use App\Services\Checkout\CheckoutGrup;
 use App\Services\Grup\GrupGagal;
 use App\Services\Grup\GrupService;
+use App\Services\Grup\KeranjangGrupService;
+use App\Services\Grup\SplitBillService;
+use App\Services\KatalogService;
+use DomainException;
 use App\Support\QrSvg;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
 
-// [DANI · Tugas 3 · M-02 Buat grup dan M-06 Gabung grup]
+// [DANI · Tugas 3 · M-02 Buat grup, M-05 Keranjang grup, M-06 Gabung grup]
 // Pelanggan tidak login: anggota dikenali lewat token di cookie perangkat (PRD 8.3 dan 10.1).
 class GrupController extends Controller
 {
@@ -65,10 +74,11 @@ class GrupController extends Controller
         ]);
     }
 
-    // ===== M-05 (SEMENTARA) =====
-    // Halaman keranjang grup dibuat Dani di tahap berikutnya (M-05). Sampai saat itu halaman ini
-    // hanya membuktikan bahwa cookie token mengenali anggota. Ganti isinya saat M-05 dibuat.
-    public function keranjang(Request $request, string $kode)
+    // ===== M-05 Keranjang grup =====
+
+    // Isi keranjang semua anggota (item orang lain hanya bisa dilihat), total grup, dan aksi pembuat.
+    // Setelah checkout, halaman ini mengarahkan ke M-07 Pembayaran.
+    public function keranjang(Request $request, string $kode, KatalogService $katalog, SplitBillService $splitBill)
     {
         $grup = KeranjangGrup::query()->with('kantin')->where('kode', $kode)->firstOrFail();
         $saya = $this->anggotaPerangkat($request, $grup);
@@ -77,11 +87,117 @@ class GrupController extends Controller
             return redirect()->route('grup.gabung.kode', $kode);
         }
 
-        return view('pelanggan.keranjang-grup', [
-            'grup' => $grup,
-            'saya' => $saya,
-            'anggota' => $grup->anggota()->aktif()->orderBy('id')->get(),
+        if ($grup->status === KeranjangGrup::STATUS_CHECKOUT) {
+            $pesanan = Pesanan::where('keranjang_grup_id', $grup->id)->latest('id')->first();
+            if ($pesanan) {
+                return redirect()->route('pembayaran.show', $pesanan->token_akses);
+            }
+        }
+
+        $anggota = $grup->anggota()->aktif()->orderByDesc('adalah_pembuat')->orderBy('id')->get();
+        $item = $grup->item()->with('menu.lapak')->orderBy('id')->get()->groupBy('anggota_grup_id');
+        $katalog->lengkapi($item->flatten()->pluck('menu')->filter());
+
+        // Anggota sendiri tampil paling atas, lalu pembuat, lalu yang lain.
+        $anggota = $anggota->sortBy(fn ($a) => (int) $a->id === (int) $saya->id ? 0 : ($a->adalah_pembuat ? 1 : 2))->values();
+        $subtotal = $anggota->mapWithKeys(fn ($a) => [
+            $a->id => (int) ($item->get($a->id)?->sum(fn ($i) => $i->menu->harga * $i->jumlah) ?? 0),
         ]);
+
+        return view('pelanggan.keranjang-grup', [
+            'grup'      => $grup,
+            'saya'      => $saya,
+            'anggota'   => $anggota,
+            'item'      => $item,
+            'subtotal'  => $subtotal,
+            'total'     => $subtotal->sum(),
+            'jumlahItem' => (int) $item->flatten()->sum('jumlah'),
+            'terbuka'   => $grup->status === KeranjangGrup::STATUS_TERBUKA && ! $grup->kedaluwarsa_pada->isPast(),
+            'tertutup'  => in_array($grup->status, [KeranjangGrup::STATUS_BATAL], true) || $grup->kedaluwarsa_pada->isPast(),
+            'talangan'  => $splitBill->talanganTersedia($grup),
+            'katalog'   => $katalog->lapakDenganMenu($grup->kantin_id),
+            'tautan'    => route('grup.gabung.kode', $grup->kode),
+        ]);
+    }
+
+    public function tambahItem(Request $request, string $kode, KeranjangGrupService $keranjang): RedirectResponse
+    {
+        [$grup, $saya] = $this->grupDanSaya($request, $kode);
+        $data = $request->validate([
+            'menu_id' => ['required', 'integer', 'exists:menu,id'],
+            'jumlah'  => ['nullable', 'integer', 'min:1', 'max:' . KeranjangGrupService::MAKS_PORSI],
+            'catatan' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        try {
+            $menu = Menu::with('lapak')->findOrFail($data['menu_id']);
+            $keranjang->tambahItem($saya, $menu, (int) ($data['jumlah'] ?? 1), $data['catatan'] ?? null);
+        } catch (DomainException $e) {
+            return back()->withErrors(['grup' => $e->getMessage()]);
+        }
+
+        return redirect()->route('grup.keranjang', $kode)->with('status', "{$menu->nama} ditambahkan ke bagianmu.");
+    }
+
+    public function ubahItem(Request $request, string $kode, ItemKeranjangGrup $item, KeranjangGrupService $keranjang): RedirectResponse
+    {
+        [$grup, $saya] = $this->grupDanSaya($request, $kode);
+        $jumlah = (int) $request->validate(['jumlah' => ['required', 'integer', 'min:0', 'max:' . KeranjangGrupService::MAKS_PORSI]])['jumlah'];
+
+        try {
+            $keranjang->ubahJumlah($saya, $item, $jumlah);
+        } catch (DomainException $e) {
+            return back()->withErrors(['grup' => $e->getMessage()]);
+        }
+
+        return redirect()->route('grup.keranjang', $kode);
+    }
+
+    public function kunci(Request $request, string $kode, KeranjangGrupService $keranjang): RedirectResponse
+    {
+        return $this->aksiPembuat($request, $kode, fn ($saya) => $keranjang->kunci($saya), 'Grup dikunci. Anggota tidak bisa mengubah menu lagi.');
+    }
+
+    public function buka(Request $request, string $kode, KeranjangGrupService $keranjang): RedirectResponse
+    {
+        return $this->aksiPembuat($request, $kode, fn ($saya) => $keranjang->buka($saya), 'Kunci dibuka. Anggota bisa mengubah menu lagi.');
+    }
+
+    // Checkout grup: CheckoutGrup membuat pesanan + satu tagihan QRIS per anggota, lalu ke M-07.
+    public function checkout(Request $request, string $kode, CheckoutGrup $checkout): RedirectResponse
+    {
+        [$grup, $saya] = $this->grupDanSaya($request, $kode);
+
+        try {
+            $pesanan = $checkout->proses(['grup' => $grup, 'pembuat' => $saya]);
+        } catch (CheckoutGagal $e) {
+            return back()->withErrors(['grup' => implode(' ', $e->pesan)]);
+        }
+
+        return redirect()->route('pembayaran.show', $pesanan->token_akses);
+    }
+
+    private function aksiPembuat(Request $request, string $kode, \Closure $aksi, string $pesan): RedirectResponse
+    {
+        [, $saya] = $this->grupDanSaya($request, $kode);
+
+        try {
+            $aksi($saya);
+        } catch (DomainException $e) {
+            return back()->withErrors(['grup' => $e->getMessage()]);
+        }
+
+        return redirect()->route('grup.keranjang', $kode)->with('status', $pesan);
+    }
+
+    /** @return array{0: KeranjangGrup, 1: AnggotaGrup} */
+    private function grupDanSaya(Request $request, string $kode): array
+    {
+        $grup = KeranjangGrup::query()->with('kantin')->where('kode', $kode)->firstOrFail();
+        $saya = $this->anggotaPerangkat($request, $grup);
+        abort_unless($saya, 403, 'Perangkat ini belum bergabung di grup.');
+
+        return [$grup, $saya];
     }
 
     // ===== M-06 Gabung grup =====

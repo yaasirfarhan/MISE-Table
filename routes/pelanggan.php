@@ -4,6 +4,8 @@ use App\Http\Controllers\KantinController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\Pelanggan\GrupController;
+use App\Http\Controllers\Pelanggan\MidtransWebhookController;
+use App\Http\Controllers\Pelanggan\PembayaranController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\StatusPesananController;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -75,9 +77,28 @@ Route::post('/grup', [GrupController::class, 'simpan'])
     ->middleware('throttle:buat-grup')->name('grup.simpan');
 Route::get('/grup/{kode}/undangan', [GrupController::class, 'undangan'])
     ->where('kode', '[A-HJ-NP-Z2-9]{6}')->name('grup.undangan');
-// M-05 (sementara, diganti saat M-05 dibuat)
-Route::get('/grup/{kode}', [GrupController::class, 'keranjang'])
-    ->where('kode', '[A-HJ-NP-Z2-9]{6}')->name('grup.keranjang');
+// M-05 Keranjang grup. Anggota dikenali dari cookie token; aksi ubah memakai POST.
+Route::where(['kode' => '[A-HJ-NP-Z2-9]{6}'])->group(function () {
+    Route::get('/grup/{kode}', [GrupController::class, 'keranjang'])->name('grup.keranjang');
+    Route::post('/grup/{kode}/item', [GrupController::class, 'tambahItem'])->middleware('throttle:60,1')->name('grup.item.tambah');
+    Route::post('/grup/{kode}/item/{item}', [GrupController::class, 'ubahItem'])->whereNumber('item')->middleware('throttle:60,1')->name('grup.item.ubah');
+    Route::post('/grup/{kode}/kunci', [GrupController::class, 'kunci'])->name('grup.kunci');
+    Route::post('/grup/{kode}/buka', [GrupController::class, 'buka'])->name('grup.buka');
+    Route::post('/grup/{kode}/checkout', [GrupController::class, 'checkout'])->middleware('throttle:10,1')->name('grup.checkout');
+});
+
+// [DANI · Tugas 3 · M-07] Pembayaran QRIS (solo dan grup), dibuka lewat token pesanan.
+Route::where(['token' => '[A-Za-z0-9]{64}'])->group(function () {
+    Route::get('/bayar/{token}', [PembayaranController::class, 'show'])->middleware('throttle:status-pesanan')->name('pembayaran.show');
+    Route::get('/bayar/{token}/status', [PembayaranController::class, 'status'])->middleware('throttle:status-pesanan-polling')->name('pembayaran.status');
+    Route::post('/bayar/{token}/cek', [PembayaranController::class, 'cek'])->middleware('throttle:20,1')->name('pembayaran.cek');
+    Route::post('/bayar/{token}/talangi/{tagihan}', [PembayaranController::class, 'talangi'])->whereNumber('tagihan')->middleware('throttle:10,1')->name('pembayaran.talangi');
+    Route::post('/bayar/{token}/batal', [PembayaranController::class, 'batal'])->middleware('throttle:10,1')->name('pembayaran.batal');
+});
+
+// [DANI · Tugas 3] Notifikasi Midtrans (webhook). Satu-satunya route tanpa CSRF (bootstrap/app.php),
+// karena yang memanggil server Midtrans, bukan browser. Keasliannya dicek lewat signature_key.
+Route::post('/midtrans/notifikasi', MidtransWebhookController::class)->middleware('throttle:120,1')->name('midtrans.notifikasi');
 
 Route::get('/gabung', [GrupController::class, 'formGabung'])
     ->middleware('throttle:gabung-grup')->name('grup.gabung');

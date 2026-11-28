@@ -383,7 +383,7 @@ class GrupTest extends TestCase
         $this->withCookie(GrupService::namaCookie(self::KODE), $token)
             ->get(route('grup.keranjang', self::KODE))
             ->assertOk()
-            ->assertSee('Halo, Budi');
+            ->assertSee('Budi')->assertSee('(kamu)'); // M-05: kartu milik sendiri ditandai
     }
 
     // ===== Throttle =====
