@@ -44,12 +44,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Staf yang sudah login lalu membuka /masuk → beranda sesuai perannya
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()->beranda());
 
-        // Hanya jika demo lewat ngrok/proxy HTTPS (agar IP asli, https, dan cookie aman terbaca).
-        // Nyalakan dengan TRUST_PROXIES=true di .env. Jangan aktifkan jika server diakses langsung:
-        // IP bisa dipalsukan dan throttle sia-sia.
-        if (env('TRUST_PROXIES', false)) {
-            $middleware->trustProxies(at: '*');
-        }
+        // Demo lewat ngrok: ngrok meneruskan request ke `php artisan serve` dari 127.0.0.1 dan
+        // memberi header X-Forwarded-Proto: https. Hanya proxy di komputer ini (loopback) yang
+        // dipercaya, jadi pengunjung dari jaringan lain tetap tidak bisa memalsukan IP/https.
+        // (env() tidak dipakai di sini karena .env belum terbaca saat middleware didaftarkan.)
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
