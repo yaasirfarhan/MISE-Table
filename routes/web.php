@@ -6,6 +6,8 @@ use App\Http\Controllers\Penjual\KelolaMenuController;
 use App\Http\Controllers\Penjual\KasirController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanKantinController;
+use App\Http\Controllers\Penjual\RekapController;
+use App\Http\Controllers\Penjual\StrukController;
 use Illuminate\Support\Facades\Route;
 require __DIR__ . '/pelanggan.php';
 
@@ -30,6 +32,10 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     Route::post('/kasir', [KasirController::class, 'store'])->name('kasir.store');
     Route::get('/kasir/qris/{pembayaran}', [KasirController::class, 'qris'])->name('kasir.qris');
     Route::post('/kasir/qris/{pembayaran}/cek', [KasirController::class, 'cekQris'])->name('kasir.qris.cek');
+    Route::get('/rekap', [RekapController::class, 'index'])->name('rekap');
+    Route::get('/rekap/unduh', [RekapController::class, 'unduh'])->name('rekap.unduh');
+    Route::get('/struk/{pesananLapak}', [StrukController::class, 'tampil'])->whereNumber('pesananLapak')->name('struk');
+    Route::post('/struk/{pesananLapak}/email', [StrukController::class, 'kirim'])->whereNumber('pesananLapak')->middleware('throttle:10,1')->name('struk.email');
 });
 
 // === PENGELOLA (Tugas 1) ===

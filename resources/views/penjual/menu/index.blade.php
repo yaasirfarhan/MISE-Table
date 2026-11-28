@@ -17,8 +17,8 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
-            <form method="GET" action="{{ route('penjual.menu.index') }}" class="relative">
+        <div class="flex w-full items-center gap-3 sm:w-auto">
+            <form method="GET" action="{{ route('penjual.menu.index') }}" class="relative min-w-0 flex-1 sm:flex-none">
                 @if (request('kategori'))
                     <input type="hidden" name="kategori" value="{{ request('kategori') }}">
                 @endif

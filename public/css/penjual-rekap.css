@@ -1,0 +1,5 @@
+/* Halaman Rekap harian di layout penjual (Tailwind v4).
+   CSS di bawah dimasukkan ke layer "components" supaya class utility Tailwind
+   (mt-auto, bg-navy-800, dst.) di sidebar TIDAK tertimpa reset global staf.css. */
+@import url("staf.css") layer(components);
+@import url("rekap.css") layer(components);

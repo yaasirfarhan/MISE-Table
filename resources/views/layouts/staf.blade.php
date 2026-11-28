@@ -7,15 +7,17 @@
   <title>@yield('judul') · Mise Table</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/staf.css') }}">
   @stack('skrip')
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
-<body>
+<body @if (auth()->user()?->adalahPenjual()) class="peran-penjual" @endif>
 @php
     $u = auth()->user();
     $namaKantin = \App\Models\Kantin::query()->value('nama') ?? 'Kantin';
+    $lapakSaya = $u->adalahPenjual() ? \App\Models\Lapak::query()->where('penjual_id', $u->id)->first(['id', 'nomor', 'nama']) : null;
+    $antre = $lapakSaya ? \Illuminate\Support\Facades\DB::table('pesanan_lapak')->where('lapak_id', $lapakSaya->id)->whereIn('status', ['diterima', 'dimasak', 'siap'])->count() : 0;
     $inisial = mb_strtoupper(collect(preg_split('/\s+/', trim($u->name)))->take(2)->map(fn ($k) => mb_substr($k, 0, 1))->implode(''));
     $menu = $u->adalahPengelola()
         ? [['Laporan kantin', route('pengelola.laporan'), 'pengelola/laporan*', 'chart'],
@@ -57,10 +59,11 @@
 <div class="app" x-data="{ menu: false }" x-on:keydown.escape.window="menu = false">
   <aside class="side" x-bind:class="{ buka: menu }">
     <div class="logo"><i><svg class="ic"><use href="#i-logo"/></svg></i>Mise Table</div>
+    @if ($lapakSaya)<p class="chip-lapak">Lapak {{ $lapakSaya->nomor }} · {{ $lapakSaya->nama }}</p>@endif
     <nav class="nav" aria-label="Menu utama">
       @foreach ($menu as [$label, $href, $pola, $ikon])
         <a href="{{ $href }}" @class(['on' => request()->is($pola)]) @if (request()->is($pola)) aria-current="page" @endif>
-          <svg class="ic"><use href="#i-{{ $ikon }}"/></svg>{{ $label }}
+          <svg class="ic"><use href="#i-{{ $ikon }}"/></svg>{{ $label }}@if ($ikon === 'list' && $antre > 0)<em class="lencana">{{ $antre }}</em>@endif
         </a>
       @endforeach
     </nav>
@@ -71,16 +74,18 @@
     <header class="top">
       <div class="kiri">
         <button type="button" class="burger" x-on:click="menu = true" aria-label="Buka menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+        @if ($u->adalahPengelola())
         <div class="crumb">
         <svg class="ic"><use href="#i-building"/></svg>{{ $namaKantin }}<span>/</span><b>{{ $u->adalahPengelola() ? 'Panel Pengelola' : 'Panel Penjual' }}</b>
       </div>
+        @endif
       </div>
 
       <div class="akun" x-data="{ o: false }" x-on:click.outside="o = false" x-on:keydown.escape.window="o = false">
         <button type="button" class="ikon" aria-label="Notifikasi"><svg class="ic"><use href="#i-bell"/></svg></button>
         <span class="garis-v"></span>
         <button type="button" class="profil" x-on:click="o = !o" x-bind:aria-expanded="o" aria-haspopup="menu">
-          <span><b>{{ $u->name }}</b><small>{{ $u->adalahPengelola() ? 'Pengelola '.$namaKantin : 'Penjual' }}</small></span>
+          <span><b>{{ $u->name }}</b><small>{{ $u->adalahPengelola() ? 'Pengelola '.$namaKantin : 'Penjual'.($lapakSaya ? ' · Lapak '.$lapakSaya->nomor : '') }}</small></span>
           <i class="avatar">{{ $inisial }}</i>
         </button>
         <div class="pop kecil" x-show="o" x-cloak x-transition.opacity role="menu">

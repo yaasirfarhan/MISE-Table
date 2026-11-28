@@ -131,6 +131,10 @@ tr.perlu .no{background:none;color:var(--sekunder)}
 .dialog-aksi{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
 .dialog-aksi .putih{background:var(--isian)}
 
+.chip-lapak{margin:-14px 0 22px 8px;display:inline-block;max-width:calc(100% - 16px);background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:.78rem;padding:6px 14px;border-radius:99px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lencana{margin-left:auto;background:#5a1d06;color:#ffb59a;font-style:normal;font-weight:700;font-size:.78rem;min-width:24px;height:24px;border-radius:99px;display:grid;place-items:center;padding:0 7px}
+.peran-penjual .nav a.on{background:var(--navy-900);color:#fff}
+
 /* ---- responsif ---- */
 @media (min-width:1440px){
   .stat{grid-template-columns:repeat(4,1fr)}
