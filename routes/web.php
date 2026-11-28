@@ -71,8 +71,3 @@ Route::prefix('pengelola')->name('pengelola.')->middleware(['auth', 'peran:penge
 | '/' akan menjadi Beranda pelanggan (M-01), tanpa middleware 'guest'.
 */
 Route::redirect('/', '/masuk');
-
-Route::get('/register', [AuthController::class, 'buatakun']);
-
-Route::post('/register', [AuthController::class, 'register'])
-    ->name('register');

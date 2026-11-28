@@ -61,7 +61,7 @@
 
     <footer>
       <span>@if ($d['kritis']) Stok kritis: <b>{{ $d['kritis']['nama'] }}</b> ({{ $d['kritis']['stok'] > 0 ? 'sisa '.$d['kritis']['stok'] : 'habis' }}) @else Tidak ada stok kritis @endif</span>
-      <a href="{{ url('/penjual/menu') }}">Kelola Stok →</a>
+      <a href="{{ route('penjual.menu.index') }}">Kelola Stok →</a>
     </footer>
   </section>
 
