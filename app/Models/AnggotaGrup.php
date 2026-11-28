@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // [DANI · Tugas 3 · M-02/M-06] Anggota keranjang grup. Tabel: anggota_grup.
 // Dibuat Dani karena model ini belum ada di main. Token dan email disembunyikan dari
@@ -30,6 +31,11 @@ class AnggotaGrup extends Model
     public function grup(): BelongsTo
     {
         return $this->belongsTo(KeranjangGrup::class, 'keranjang_grup_id');
+    }
+
+    public function item(): HasMany
+    {
+        return $this->hasMany(ItemKeranjangGrup::class);
     }
 
     // Anggota yang bagiannya belum dibatalkan (Batalkan bagianku, PRD 8.6).

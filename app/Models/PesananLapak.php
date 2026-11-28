@@ -15,6 +15,15 @@ class PesananLapak extends Model
     public const STATUS_SELESAI        = 'selesai';
     public const STATUS_BATAL          = 'batal';
 
+    // Kolom waktu yang diisi saat bagian masuk ke status tertentu (dipakai rekap dan status pelanggan).
+    public const KOLOM_WAKTU = [
+        self::STATUS_DITERIMA => 'diterima_pada',
+        self::STATUS_DIMASAK  => 'dimasak_pada',
+        self::STATUS_SIAP     => 'siap_pada',
+        self::STATUS_SELESAI  => 'selesai_pada',
+        self::STATUS_BATAL    => 'dibatalkan_pada',
+    ];
+
     protected $table = 'pesanan_lapak';
 
     protected $fillable = [
@@ -49,5 +58,19 @@ class PesananLapak extends Model
     public function item(): HasMany
     {
         return $this->hasMany(ItemPesanan::class);
+    }
+
+    // Satu-satunya pintu untuk mengganti status (encapsulation): status dan kolom waktunya
+    // selalu berubah bersama, jadi tidak ada bagian yang "siap" tapi siap_pada kosong.
+    // Aturan boleh/tidaknya pindah status ada di PesananStatusService.
+    public function ubahStatus(string $status): void
+    {
+        if (! isset(self::KOLOM_WAKTU[$status])) {
+            throw new \InvalidArgumentException("Status {$status} tidak dikenal.");
+        }
+
+        $this->status = $status;
+        $this->{self::KOLOM_WAKTU[$status]} = now();
+        $this->save();
     }
 }

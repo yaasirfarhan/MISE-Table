@@ -17,7 +17,7 @@
     $ikon = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"';
 @endphp
 
-<article class="relative flex flex-col gap-2 overflow-hidden rounded-[20px] bg-white p-4 {{ $baru ? 'pl-6 shadow-[0_0_0_2px_rgba(233,93,41,0.3),0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]' : 'shadow-[0_1px_1px_rgba(0,0,0,0.05)]' }}">
+<article data-bagian="{{ $bagian->id }}" data-status="{{ $bagian->status }}" data-nomor="{{ $p->nomor_antrean }}" class="relative flex flex-col gap-2 overflow-hidden rounded-[20px] bg-white p-4 {{ $baru ? 'pl-6 shadow-[0_0_0_2px_rgba(233,93,41,0.3),0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)]' : 'shadow-[0_1px_1px_rgba(0,0,0,0.05)]' }}">
     @if ($baru)
         <span class="absolute inset-y-0 left-0 w-2 bg-oranye"></span>
     @endif
@@ -33,6 +33,11 @@
                 <span class="rounded-full bg-oranye px-2.5 py-0.5 text-[11px] font-extrabold uppercase leading-[14px] tracking-[0.05em] text-white">Baru</span>
             @endif
             <span class="rounded-full px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.04em] {{ $warnaSumber }}">{{ $labelSumber }}</span>
+            <a href="{{ route('penjual.struk.show', [$bagian, 'dari' => 'pesanan']) }}" title="Cetak struk #{{ $p->nomor_antrean }}"
+               aria-label="Cetak struk pesanan #{{ $p->nomor_antrean }}"
+               class="grid size-7 place-items-center rounded-full text-teks-sekunder hover:bg-isian hover:text-navy-900">
+                <svg class="size-4" {!! $ikon !!}><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+            </a>
             @if ($bagian->status === 'siap')
                 <span class="size-2.5 rounded-full bg-[#10b981]"></span>
             @endif
@@ -92,7 +97,7 @@
             <p class="text-[11px] font-bold uppercase leading-[14px] tracking-[0.05em] text-biru-muda opacity-90">Kode pengambilan</p>
             <p class="font-mono text-[28px] font-extrabold leading-[44px] tracking-[0.2em] text-biru-muda">{{ $bagian->kode_ambil }}</p>
         </div>
-        <a href="{{ url('/penjual/pindai') }}"
+        <a href="{{ route('penjual.pindai.index') }}"
            class="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-oranye text-sm font-bold tracking-[0.01em] text-latar shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
             <svg class="size-[17px]" {!! $ikon !!}><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
             Pindai QR Pelanggan

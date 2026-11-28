@@ -36,4 +36,10 @@ class ItemPesanan extends Model
     {
         return $this->belongsTo(Menu::class);
     }
+
+    // Pemilik item pada pesanan grup (null untuk pesanan solo dan kasir).
+    public function anggota(): BelongsTo
+    {
+        return $this->belongsTo(AnggotaGrup::class, 'anggota_grup_id');
+    }
 }

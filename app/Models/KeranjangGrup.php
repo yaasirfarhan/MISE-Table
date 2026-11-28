@@ -44,6 +44,11 @@ class KeranjangGrup extends Model
         return $this->hasMany(AnggotaGrup::class);
     }
 
+    public function item(): HasMany
+    {
+        return $this->hasMany(ItemKeranjangGrup::class);
+    }
+
     // PRD 8.3: kode hanya bisa dipakai bergabung bila grup masih terbuka dan belum lewat 60 menit.
     // Terkunci, checkout, batal, atau kedaluwarsa = tertutup.
     public function bisaDigabungi(): bool

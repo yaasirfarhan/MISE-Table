@@ -11,12 +11,14 @@
 </head>
 <body class="bg-isian font-sans text-navy-900 antialiased">
 @php
+    // Halaman struk (P-06) menyalakan menu asal pembukanya: kasir, pesanan, atau rekap.
+    $asalStruk = request()->routeIs('penjual.struk.*') ? (request('dari') ?: 'kasir') : null;
     $navPenjual = [
-        ['label' => 'Pesanan masuk', 'ikon' => 'nav-pesanan', 'url' => route('penjual.pesanan.index'), 'aktif' => request()->routeIs('penjual.pesanan.*')],
+        ['label' => 'Pesanan masuk', 'ikon' => 'nav-pesanan', 'url' => route('penjual.pesanan.index'), 'aktif' => request()->routeIs('penjual.pesanan.*') || $asalStruk === 'pesanan'],
         ['label' => 'Pindai QR', 'ikon' => 'nav-pindai', 'url' => route('penjual.pindai.index'), 'aktif' => request()->routeIs('penjual.pindai.*')],
-        ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => route('penjual.kasir.index'), 'aktif' => request()->routeIs('penjual.kasir.*')],
+        ['label' => 'Kasir', 'ikon' => 'nav-kasir', 'url' => route('penjual.kasir.index'), 'aktif' => request()->routeIs('penjual.kasir.*') || $asalStruk === 'kasir'],
         ['label' => 'Menu & stok', 'ikon' => 'nav-menu', 'url' => route('penjual.menu.index'), 'aktif' => request()->routeIs('penjual.menu.*')],
-        ['label' => 'Rekap harian', 'ikon' => 'nav-rekap', 'url' => '#', 'aktif' => request()->routeIs('penjual.rekap.*')],
+        ['label' => 'Rekap harian', 'ikon' => 'nav-rekap', 'url' => route('penjual.rekap.index'), 'aktif' => request()->routeIs('penjual.rekap.*') || $asalStruk === 'rekap'],
     ];
     $u = auth()->user();
     $namaKantin = \App\Models\Kantin::query()->value('nama') ?? 'Kantin';
@@ -79,13 +81,10 @@
                     </summary>
 
                     <div role="menu" class="absolute right-0 top-[calc(100%+10px)] z-30 w-60 rounded-[18px] bg-white p-2 text-left shadow-[0_18px_48px_rgba(4,12,30,0.18)]">
-                        <span class="flex cursor-default items-start gap-3.5 rounded-xl px-3.5 py-3 opacity-60">
+                        <a href="{{ route('akun.sandi') }}" role="menuitem" class="flex items-start gap-3.5 rounded-xl px-3.5 py-3 hover:bg-isian">
                             <svg class="mt-0.5 size-5 shrink-0 text-teks-sekunder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                            <span>
-                                <b class="block text-[0.98rem] font-semibold">Ganti kata sandi</b>
-                                <small class="mt-0.5 block text-[0.82rem] leading-[1.4] text-teks-sekunder">Segera hadir</small>
-                            </span>
-                        </span>
+                            <span><b class="block text-[0.98rem] font-semibold">Ganti kata sandi</b></span>
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" role="menuitem" class="flex w-full items-start gap-3.5 rounded-xl px-3.5 py-3 text-left hover:bg-isian">

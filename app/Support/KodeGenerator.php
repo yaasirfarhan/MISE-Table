@@ -6,10 +6,11 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-// [SEMENTARA — milik Tugas 1, ditulis Magfirah supaya M-04 bisa diuji]
-// Tugas 1 (Prompt 4) membuat versi lengkap: kode undangan, nomor antrean, dan sebagainya.
-// Saat Tugas 1 sudah push, pakai versi mereka dan hapus file ini. Yang dipakai CheckoutSolo:
-// kodeAmbilUnik(), token(), nomorTransaksi().
+// [Tugas 1] Satu tempat untuk semua kode di aplikasi (PRD 11): nomor transaksi, nomor antrean,
+// kode undangan grup, kode ambil, dan token akses. Awalnya ditulis Magfirah untuk M-04,
+// lalu ditetapkan sebagai versi akhir Tugas 1.
+// Semua method static: kelas ini tidak menyimpan data (tidak punya state), jadi tidak perlu
+// dibuat objeknya dulu. Dipakai oleh Checkout, CheckoutSolo, GrupService, dan KasirService.
 class KodeGenerator
 {
     // Tanpa huruf O, I dan angka 0, 1 (PRD 8.3) agar tidak tertukar saat dibaca.
@@ -47,9 +48,27 @@ class KodeGenerator
     public static function nomorTransaksi(?CarbonInterface $tanggal = null): string
     {
         $awalan = 'MT-'.($tanggal ?? now())->format('Ymd').'-';
-        $terakhir = DB::table('pesanan')->where('nomor_transaksi', 'like', $awalan.'%')->max('nomor_transaksi');
+        // lockForUpdate: bila dipanggil di dalam DB::transaction, transaksi lain menunggu dulu
+        // sehingga dua pesanan tidak mendapat nomor yang sama.
+        $terakhir = DB::table('pesanan')->where('nomor_transaksi', 'like', $awalan.'%')
+            ->lockForUpdate()->max('nomor_transaksi');
         $urutan = $terakhir ? ((int) substr($terakhir, -4)) + 1 : 1;
 
         return $awalan.str_pad((string) $urutan, 4, '0', STR_PAD_LEFT);
+    }
+
+    // Nomor antrean mulai dari 1 setiap hari per kantin, dipakai bersama oleh pesanan kasir dan
+    // online. Diberikan saat pesanan diteruskan ke lapak (setelah lunas), bukan saat dibuat.
+    public static function nomorAntrean(int $kantinId, CarbonInterface|string $tanggal): int
+    {
+        $tanggal = $tanggal instanceof CarbonInterface ? $tanggal->toDateString() : $tanggal;
+
+        $terakhir = DB::table('pesanan')
+            ->where('kantin_id', $kantinId)
+            ->whereDate('tanggal', $tanggal)
+            ->lockForUpdate()
+            ->max('nomor_antrean');
+
+        return (int) $terakhir + 1;
     }
 }

@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\AkunController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LapakController;
 use App\Http\Controllers\Penjual\KelolaMenuController;
 use App\Http\Controllers\Penjual\KasirController;
 use App\Http\Controllers\Penjual\PesananMasukController;
 use App\Http\Controllers\Penjual\PindaiController;
+use App\Http\Controllers\Penjual\RekapController;
+use App\Http\Controllers\Penjual\StrukController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanKantinController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +21,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Menu akun staf (Tugas 1): ganti kata sandi untuk penjual dan pengelola.
+Route::middleware('auth')->group(function () {
+    Route::get('/akun/kata-sandi', [AkunController::class, 'formKataSandi'])->name('akun.sandi');
+    Route::put('/akun/kata-sandi', [AkunController::class, 'ubahKataSandi'])->middleware('throttle:10,1')->name('akun.sandi.ubah');
+});
 
 // === PENJUAL (Fahry) ===
 Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual'])->group(function () {
@@ -41,6 +50,14 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     // P-02 Pindai QR kode ambil
     Route::get('/pindai', [PindaiController::class, 'index'])->name('pindai.index');
     Route::post('/pindai/{bagian}/serahkan', [PindaiController::class, 'serahkan'])->name('pindai.serahkan');
+
+    // P-05 Rekap harian (Tugas 5)
+    Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
+    Route::get('/rekap/unduh', [RekapController::class, 'unduh'])->name('rekap.unduh');
+
+    // P-06 Struk cetak (Tugas 5). Hanya GET untuk melihat/mencetak; kirim email lewat POST.
+    Route::get('/struk/{bagian}', [StrukController::class, 'show'])->name('struk.show');
+    Route::post('/struk/{bagian}/email', [StrukController::class, 'email'])->middleware('throttle:10,1')->name('struk.email');
 });
 
 // === PENGELOLA (Tugas 1) ===
@@ -59,14 +76,3 @@ Route::prefix('pengelola')->name('pengelola.')->middleware(['auth', 'peran:penge
     Route::get('pengaturan', [PengaturanKantinController::class, 'edit'])->name('pengaturan');
     Route::put('pengaturan', [PengaturanKantinController::class, 'update'])->name('pengaturan.update');
 });
-
-/*
-| SEMENTARA — hapus nanti.
-| '/' akan menjadi Beranda pelanggan (M-01), tanpa middleware 'guest'.
-*/
-Route::redirect('/', '/masuk');
-
-Route::get('/register', [AuthController::class, 'buatakun']);
-
-Route::post('/register', [AuthController::class, 'register'])
-    ->name('register');

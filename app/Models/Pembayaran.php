@@ -41,4 +41,10 @@ class Pembayaran extends Model
     {
         return $this->belongsTo(Pesanan::class);
     }
+
+    // Pemilik tagihan pada pesanan grup (null untuk solo dan kasir).
+    public function anggota(): BelongsTo
+    {
+        return $this->belongsTo(AnggotaGrup::class, 'anggota_grup_id');
+    }
 }

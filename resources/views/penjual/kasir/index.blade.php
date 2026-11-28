@@ -124,6 +124,13 @@
                            class="w-full bg-transparent pl-9 pr-3 text-base font-semibold placeholder:font-normal placeholder:text-teks-redup focus:outline-none">
                 </label>
 
+                {{-- Email opsional: diisi kalau pembeli ingin struk digital (PRD 8.11). --}}
+                <label class="relative flex h-[34px] items-center rounded-lg bg-latar-2">
+                    <svg class="pointer-events-none absolute left-3 size-4 text-teks-redup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    <input type="email" name="email_pemesan" value="{{ old('email_pemesan') }}" maxlength="255" placeholder="Email untuk struk (opsional)"
+                           class="w-full bg-transparent pl-9 pr-3 text-base font-semibold placeholder:font-normal placeholder:text-teks-redup focus:outline-none">
+                </label>
+
                 <div id="isi-keranjang" class="flex max-h-64 flex-col gap-1 overflow-y-auto">
                     <p id="keranjang-kosong" class="rounded-lg bg-latar-2 p-4 text-center text-[13px] text-teks-sekunder">
                         Belum ada menu dipilih. Tekan <b>+</b> pada kartu menu.

@@ -18,14 +18,6 @@ class PesananStatusService
         PesananLapak::STATUS_SIAP     => PesananLapak::STATUS_SELESAI,
     ];
 
-    // Kolom waktu yang diisi saat masuk ke status tertentu (dipakai rekap per jam).
-    private const KOLOM_WAKTU = [
-        PesananLapak::STATUS_DIMASAK => 'dimasak_pada',
-        PesananLapak::STATUS_SIAP    => 'siap_pada',
-        PesananLapak::STATUS_SELESAI => 'selesai_pada',
-        PesananLapak::STATUS_BATAL   => 'dibatalkan_pada',
-    ];
-
     public function statusBerikutnya(PesananLapak $bagian): ?string
     {
         return self::ALUR[$bagian->status] ?? null;
@@ -43,7 +35,7 @@ class PesananStatusService
                 throw new DomainException("Pesanan berstatus {$bagian->status} tidak bisa dimajukan.");
             }
 
-            $this->ubahStatus($bagian, $berikut);
+            $bagian->ubahStatus($berikut);
 
             return $bagian;
         });
@@ -59,7 +51,7 @@ class PesananStatusService
             }
 
             $bagian->alasan_batal = $alasan;
-            $this->ubahStatus($bagian, PesananLapak::STATUS_BATAL);
+            $bagian->ubahStatus(PesananLapak::STATUS_BATAL);
             $this->kembalikanStok($bagian);
 
             $pesanan = $bagian->pesanan;
@@ -93,7 +85,7 @@ class PesananStatusService
             }
 
             $bagian->kode_dipakai_pada = now();
-            $this->ubahStatus($bagian, PesananLapak::STATUS_SELESAI);
+            $bagian->ubahStatus(PesananLapak::STATUS_SELESAI);
 
             return $bagian;
         });
@@ -107,17 +99,6 @@ class PesananStatusService
                 $this->batalkan($bagian, 'Tidak dibayar sampai batas waktu.');
             }
         }
-    }
-
-    private function ubahStatus(PesananLapak $bagian, string $status): void
-    {
-        $bagian->status = $status;
-
-        if (isset(self::KOLOM_WAKTU[$status])) {
-            $bagian->{self::KOLOM_WAKTU[$status]} = now();
-        }
-
-        $bagian->save();
     }
 
     private function kembalikanStok(PesananLapak $bagian): void

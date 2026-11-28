@@ -10,6 +10,7 @@ use App\Services\KasirService;
 use App\Services\Pembayaran\MetodePembayaran;
 use App\Services\Pembayaran\PembayaranQris;
 use App\Services\Pembayaran\PembayaranTunai;
+use App\Services\StrukService;
 use DomainException;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -34,11 +35,13 @@ class KasirController extends Controller
             'items'         => ['required', 'array', 'min:1'],
             'items.*'       => ['integer', 'min:1', 'max:99'],
             'nama_pemesan'  => ['nullable', 'string', 'max:100'],
+            'email_pemesan' => ['nullable', 'email', 'max:255'],
             'metode'        => ['required', 'in:tunai,qris'],
             'uang_diterima' => ['nullable', 'required_if:metode,tunai', 'integer', 'min:0'],
         ], [
             'items.required'            => 'Pilih minimal satu menu.',
             'uang_diterima.required_if' => 'Isi uang yang diterima dari pembeli.',
+            'email_pemesan.email'       => 'Format email pembeli tidak valid.',
         ]);
 
         try {
@@ -49,6 +52,7 @@ class KasirController extends Controller
                 $data['items'],
                 $metode,
                 $data['nama_pemesan'] ?? null,
+                $data['email_pemesan'] ?? null,
             );
         } catch (DomainException $e) {
             // Stok kurang, menu tidak tersedia, uang kurang, dll.
@@ -67,7 +71,7 @@ class KasirController extends Controller
                 ->with('url_simulator', $metode instanceof PembayaranQris && app()->isLocal() ? $metode->urlGambarQr() : null);
         }
 
-        return redirect()->route('penjual.kasir.index')->with('struk', $this->dataStruk($pesanan));
+        return $this->keStruk($pesanan);
     }
 
     public function qris(Pembayaran $pembayaran, KasirService $kasir)
@@ -83,7 +87,10 @@ class KasirController extends Controller
             Pembayaran::STATUS_MENUNGGU => view('penjual.kasir.qris', [
                 'pembayaran' => $pembayaran->load('pesanan.bagianLapak.item'),
             ]),
-            Pembayaran::STATUS_LUNAS => redirect()->route('penjual.kasir.index'),
+            Pembayaran::STATUS_LUNAS => redirect()->route('penjual.struk.show', [
+                $pembayaran->pesanan->bagianLapak()->where('lapak_id', $this->lapakAktif()->id)->firstOrFail(),
+                'dari' => 'kasir',
+            ]),
             default => redirect()
                 ->route('penjual.kasir.index')
                 ->withErrors(['kasir' => "QRIS {$pembayaran->pesanan->nomor_transaksi} sudah {$pembayaran->status}."]),
@@ -101,9 +108,7 @@ class KasirController extends Controller
         }
 
         return match ($pembayaran->status) {
-            Pembayaran::STATUS_LUNAS => redirect()
-                ->route('penjual.kasir.index')
-                ->with('struk', $this->dataStruk($pesanan)),
+            Pembayaran::STATUS_LUNAS => $this->keStruk($pesanan),
             Pembayaran::STATUS_MENUNGGU => back()
                 ->with('info', 'Belum ada pembayaran masuk. Cek lagi setelah pembeli selesai membayar.'),
             default => redirect()
@@ -119,6 +124,22 @@ class KasirController extends Controller
             'tunai' => new PembayaranTunai((int) $data['uang_diterima']),
             'qris'  => new PembayaranQris(),
         };
+    }
+
+    // Pesanan lunas → kirim struk email (kalau ada email) lalu buka P-06 dan langsung cetak.
+    // Dipanggil SETELAH transaksi database selesai: gagal email/cetak tidak membatalkan pesanan.
+    private function keStruk(Pesanan $pesanan)
+    {
+        $pembayaran = $pesanan->pembayaran->first();
+        $terkirim = app(StrukService::class)->kirimEmail($pembayaran);
+
+        $pesan = "Pesanan #{$pesanan->nomor_antrean} tersimpan dan diteruskan ke dapur."
+            . ($terkirim ? ' Struk dikirim ke email pembeli.' : '');
+
+        return redirect()
+            ->route('penjual.struk.show', [$pesanan->bagianLapak->first(), 'dari' => 'kasir', 'cetak' => 1])
+            ->with('pesan', $pesan)
+            ->with('struk', $this->dataStruk($pesanan));
     }
 
     private function dataStruk(Pesanan $pesanan): array

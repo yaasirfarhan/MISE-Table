@@ -37,6 +37,17 @@ class Pesanan extends Model
         ];
     }
 
+    public function kantin(): BelongsTo
+    {
+        return $this->belongsTo(Kantin::class);
+    }
+
+    // Hanya terisi untuk pesanan grup.
+    public function keranjangGrup(): BelongsTo
+    {
+        return $this->belongsTo(KeranjangGrup::class);
+    }
+
     // Satu pesanan dibagi per lapak (misal: nasi dari Lapak 2, es teh dari Lapak 5).
     public function bagianLapak(): HasMany
     {

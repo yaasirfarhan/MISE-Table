@@ -78,28 +78,4 @@ class AuthController extends Controller
     {
         return Str::transliterate(Str::lower($email).'|'.$ip);
     }
-
-    public function buatakun()
-    {
-        return view('login.register');
-    }
-
-    public function register(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8'],
-            'peran' => ['required', 'string', 'in:penjual,pengelola'],
-        ]);
-
-        $user = \App\Models\User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => bcrypt($data['password']),
-            'peran' => $data['peran'],
-        ]);
-
-        return redirect('/masuk');
-    }
 }

@@ -84,7 +84,7 @@
           <i class="avatar">{{ $inisial }}</i>
         </button>
         <div class="pop kecil" x-show="o" x-cloak x-transition.opacity role="menu">
-          <span class="it redup"><svg class="ic"><use href="#i-lock"/></svg><span><b>Ganti kata sandi</b><small>Segera hadir</small></span></span>
+          <a class="it" href="{{ route('akun.sandi') }}" role="menuitem"><svg class="ic"><use href="#i-lock"/></svg><span><b>Ganti kata sandi</b></span></a>
           <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button class="it" type="submit" role="menuitem"><svg class="ic"><use href="#i-logout"/></svg><span><b>Keluar</b></span></button>

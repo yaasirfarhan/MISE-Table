@@ -8,9 +8,12 @@ use App\Support\KodeGenerator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-// [SEMENTARA — milik Tugas 1, ditulis Magfirah supaya CheckoutSolo bisa diuji]
-// Kelas abstrak checkout (PRD 13). Proses bersama ada di sini supaya logika stok tidak
-// disalin ke CheckoutSolo dan CheckoutGrup. Saat Tugas 1 sudah push, pakai versi mereka.
+// [Tugas 1] Kelas abstrak checkout (PRD 11). Awalnya ditulis Magfirah untuk M-04, lalu
+// ditetapkan sebagai versi akhir Tugas 1.
+// - abstract: tidak bisa dibuat langsung (new Checkout() ditolak), harus lewat turunannya.
+// - proses() abstract: setiap turunan WAJIB punya proses() sendiri (CheckoutSolo, CheckoutGrup).
+// - Method protected di bawah adalah proses bersama, diwarisi turunannya, supaya logika
+//   stok dan penyimpanan pesanan tidak disalin ke banyak tempat.
 abstract class Checkout
 {
     // Kontrak: setiap jenis checkout menjalankan prosesnya sendiri dan mengembalikan baris pesanan.

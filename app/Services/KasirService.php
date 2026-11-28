@@ -10,15 +10,13 @@ use App\Models\PesananLapak;
 use App\Models\User;
 use App\Services\Pembayaran\MetodePembayaran;
 use App\Services\Pembayaran\PembayaranQris;
+use App\Support\KodeGenerator;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class KasirService
 {
-    // Tanpa huruf/angka yang mirip (O-0, I-1) supaya kode ambil tidak salah baca.
-    private const KARAKTER_KODE_AMBIL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
     // KasirService butuh PesananStatusService untuk membatalkan pesanan.
     // Laravel otomatis membuatkan dan mengirimkannya (dependency injection).
     public function __construct(private readonly PesananStatusService $status)
@@ -36,6 +34,7 @@ class KasirService
         array $keranjang,
         MetodePembayaran $metode,
         ?string $namaPemesan = null,
+        ?string $emailPemesan = null,
     ): Pesanan {
         $keranjang = array_filter($keranjang, fn ($jumlah) => (int) $jumlah > 0);
 
@@ -44,7 +43,7 @@ class KasirService
         }
 
         // Semua langkah di dalam transaction: berhasil semua, atau batal semua.
-        return DB::transaction(function () use ($lapak, $penjual, $keranjang, $metode, $namaPemesan) {
+        return DB::transaction(function () use ($lapak, $penjual, $keranjang, $metode, $namaPemesan, $emailPemesan) {
             $daftarMenu = $this->kunciMenu($lapak, array_keys($keranjang));
 
             // 1-2. Periksa setiap menu dan hitung total
@@ -75,9 +74,12 @@ class KasirService
                 'dibuat_oleh'     => $penjual->id,
                 'sumber'          => Pesanan::SUMBER_KASIR,
                 'jenis'           => 'solo',
-                'nomor_transaksi' => $this->nomorTransaksiBaru(),
+                'nomor_transaksi' => KodeGenerator::nomorTransaksi(),
                 'tanggal'         => today(),
                 'nama_pemesan'    => $namaPemesan,
+                'email_pemesan'   => $emailPemesan,
+                // Token hanya dibuat kalau ada email, supaya struk email bisa memuat tautan status/rating.
+                'token_akses'     => $emailPemesan ? KodeGenerator::token() : null,
                 'total'           => $total,
                 'status'          => Pesanan::STATUS_MENUNGGU_BAYAR,
             ]);
@@ -86,7 +88,7 @@ class KasirService
                 'lapak_id'   => $lapak->id,
                 'subtotal'   => $total,
                 'status'     => PesananLapak::STATUS_MENUNGGU_BAYAR,
-                'kode_ambil' => $this->kodeAmbilBaru(),
+                'kode_ambil' => KodeGenerator::kodeAmbilUnik(),
             ]);
 
             foreach ($baris as [$menu, $jumlah, $subtotal]) {
@@ -139,7 +141,7 @@ class KasirService
     {
         $pesanan->update([
             'status'          => Pesanan::STATUS_DITERUSKAN,
-            'nomor_antrean'   => $this->nomorAntreanBaru($pesanan),
+            'nomor_antrean'   => KodeGenerator::nomorAntrean($pesanan->kantin_id, $pesanan->tanggal),
             'diteruskan_pada' => now(),
         ]);
 
@@ -157,44 +159,5 @@ class KasirService
             ->lockForUpdate()
             ->get()
             ->keyBy('id');
-    }
-
-    // Format: MT-20261123-0001, urut per hari.
-    private function nomorTransaksiBaru(): string
-    {
-        $awalan = 'MT-' . now()->format('Ymd') . '-';
-
-        $terakhir = Pesanan::where('nomor_transaksi', 'like', $awalan . '%')
-            ->lockForUpdate()
-            ->max('nomor_transaksi');
-
-        $urut = $terakhir ? (int) substr($terakhir, -4) + 1 : 1;
-
-        return $awalan . str_pad((string) $urut, 4, '0', STR_PAD_LEFT);
-    }
-
-    // Nomor antrean mulai dari 1 setiap hari, per kantin (dipakai bersama pesanan online).
-    private function nomorAntreanBaru(Pesanan $pesanan): int
-    {
-        $terakhir = Pesanan::where('kantin_id', $pesanan->kantin_id)
-            ->whereDate('tanggal', $pesanan->tanggal)
-            ->lockForUpdate()
-            ->max('nomor_antrean');
-
-        return (int) $terakhir + 1;
-    }
-
-    private function kodeAmbilBaru(): string
-    {
-        $panjangKarakter = strlen(self::KARAKTER_KODE_AMBIL);
-
-        do {
-            $kode = '';
-            for ($i = 0; $i < 6; $i++) {
-                $kode .= self::KARAKTER_KODE_AMBIL[random_int(0, $panjangKarakter - 1)];
-            }
-        } while (PesananLapak::where('kode_ambil', $kode)->exists());
-
-        return $kode;
     }
 }
