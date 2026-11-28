@@ -1,71 +1,34 @@
-{{-- [Tugas 5] Template email struk. Gaya ditulis inline karena banyak aplikasi email
-     (Gmail, Outlook) membuang <style> dan tidak menampilkan SVG. --}}
-@php $rp = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.'); @endphp
 <!DOCTYPE html>
 <html lang="id">
-<body style="margin:0;background:#F4F3F0;font-family:Arial,Helvetica,sans-serif;color:#040C1E;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F3F0;padding:24px 12px;">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;padding:24px;">
-    <tr><td style="text-align:center;">
-        <div style="font-size:20px;font-weight:bold;letter-spacing:2px;">MISE TABLE</div>
-        <div style="font-size:13px;color:#545E76;margin-top:4px;">{{ $s['kantin'] }}@if ($s['lokasi']) · {{ $s['lokasi'] }}@endif</div>
-        <div style="margin-top:16px;font-size:13px;color:#545E76;">Terima kasih{{ $s['pemesan'] ? ', ' . $s['pemesan'] : '' }}! Pembayaranmu sudah kami terima.</div>
-    </td></tr>
+<body style="margin:0;background:#f0efeb;font-family:Arial,Helvetica,sans-serif;color:#040c1e">
+  <div style="max-width:480px;margin:0 auto;padding:24px 16px">
+    <h2 style="margin:0 0 4px;font-size:22px">Terima kasih, {{ $s['pemesan'] }}!</h2>
+    <p style="margin:0 0 18px;color:#545e76">Pembayaran Anda sudah kami terima. Ini struk pesanan Anda.</p>
 
-    <tr><td style="padding-top:16px;">
-        <table role="presentation" width="100%" style="font-size:13px;border-top:1px dashed #C6C6CD;border-bottom:1px dashed #C6C6CD;padding:8px 0;">
-            <tr><td style="color:#545E76;">No. struk</td><td align="right" style="font-weight:bold;">{{ $s['nomor_struk'] }}</td></tr>
-            <tr><td style="color:#545E76;">No. transaksi</td><td align="right">{{ $s['nomor_transaksi'] }}</td></tr>
-            @if ($s['antrean'])
-                <tr><td style="color:#545E76;">Antrean</td><td align="right" style="font-weight:bold;">#{{ $s['antrean'] }}</td></tr>
-            @endif
-            <tr><td style="color:#545E76;">Waktu</td><td align="right">{{ $s['waktu']?->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</td></tr>
-        </table>
-    </td></tr>
+    <div style="background:#fff;border-radius:16px;padding:20px;font-family:'Courier New',monospace;font-size:13px;line-height:1.6">
+      <div style="text-align:center"><b style="font-size:16px;letter-spacing:2px">MISE TABLE</b><br>{{ $s['kantin'] }}</div>
+      <hr style="border:0;border-top:1px dashed #999;margin:12px 0">
+      No: {{ $s['nomor'] }}<br>Antrean: #{{ $s['antrean'] }}<br>Waktu: {{ $s['waktu'] }}
+      @foreach ($s['bagian'] as $b)
+        <hr style="border:0;border-top:1px dashed #999;margin:12px 0">
+        <b>{{ $b['lapak'] }}</b><br>
+        @foreach ($b['item'] as $i)
+          {{ $i['nama'] }}<br>&nbsp;&nbsp;{{ $i['jumlah'] }} x {{ number_format($i['harga'], 0, ',', '.') }} = {{ number_format($i['subtotal'], 0, ',', '.') }}<br>
+        @endforeach
+        Kode ambil: <b style="letter-spacing:2px">{{ $b['kode'] }}</b>
+      @endforeach
+      <hr style="border:0;border-top:1px dashed #999;margin:12px 0">
+      <b>TOTAL: Rp {{ number_format($s['total'], 0, ',', '.') }}</b><br>
+      Metode: {{ $s['metode'] }}
+      @if ($s['tunai'])
+        <br>Dibayar: {{ number_format($s['tunai']['diterima'], 0, ',', '.') }}<br>Kembalian: {{ number_format($s['tunai']['kembalian'], 0, ',', '.') }}
+      @endif
+    </div>
 
-    @foreach ($s['bagian'] as $b)
-        <tr><td style="padding-top:14px;">
-            <div style="font-size:13px;font-weight:bold;">{{ $b['lapak'] }}</div>
-            <table role="presentation" width="100%" style="font-size:13px;margin-top:6px;">
-                @foreach ($b['item'] as $i)
-                    <tr>
-                        <td>{{ $i['jumlah'] }} × {{ $i['nama'] }}@if ($i['pemilik']) <span style="color:#8189A1;">({{ $i['pemilik'] }})</span>@endif</td>
-                        <td align="right">{{ $rp($i['subtotal']) }}</td>
-                    </tr>
-                @endforeach
-            </table>
-            <div style="margin-top:8px;background:#FAF9F6;border-radius:10px;padding:10px;text-align:center;font-size:12px;color:#545E76;">
-                Kode ambil: <b style="font-family:'Courier New',monospace;font-size:18px;letter-spacing:4px;color:#040C1E;">{{ $b['kode_ambil'] }}</b>
-            </div>
-        </td></tr>
-    @endforeach
-
-    <tr><td style="padding-top:14px;">
-        <table role="presentation" width="100%" style="font-size:14px;border-top:1px dashed #C6C6CD;padding-top:8px;">
-            <tr><td style="font-weight:bold;">TOTAL</td><td align="right" style="font-weight:bold;">{{ $rp($s['total']) }}</td></tr>
-            <tr><td style="color:#545E76;font-size:13px;">Metode</td><td align="right" style="font-size:13px;">{{ $s['metode'] }}</td></tr>
-            @if (! is_null($s['uang_diterima']))
-                <tr><td style="color:#545E76;font-size:13px;">Dibayar</td><td align="right" style="font-size:13px;">{{ $rp($s['uang_diterima']) }}</td></tr>
-                <tr><td style="color:#545E76;font-size:13px;">Kembalian</td><td align="right" style="font-size:13px;">{{ $rp($s['kembalian']) }}</td></tr>
-            @endif
-        </table>
-    </td></tr>
-
-    @if ($s['tautan_status'])
-        <tr><td style="padding-top:20px;text-align:center;">
-            <a href="{{ $s['tautan_status'] }}" style="display:inline-block;background:#040C1E;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 22px;border-radius:999px;">Lihat status &amp; QR ambil</a>
-            @if ($s['tautan_rating'])
-                <div style="margin-top:10px;font-size:12px;"><a href="{{ $s['tautan_rating'] }}" style="color:#E95D29;">Beri rating setelah pesanan selesai</a></div>
-            @endif
-        </td></tr>
-    @endif
-
-    <tr><td style="padding-top:20px;text-align:center;font-size:11px;color:#8189A1;">
-        Tunjukkan kode ambil atau QR di halaman status saat pesanan siap. Kode hanya berlaku satu kali.
-    </td></tr>
-</table>
-</td></tr>
-</table>
+    <p style="text-align:center;margin:22px 0 8px">
+      <a href="{{ $urlStatus }}" style="display:inline-block;background:#040c1e;color:#fff;text-decoration:none;padding:14px 26px;border-radius:99px;font-weight:bold">Lihat status &amp; kode ambil</a>
+    </p>
+    <p style="text-align:center;color:#545e76;font-size:13px">Setelah pesanan selesai, beri rating menu dari halaman status:<br><a href="{{ $urlStatus }}#rating" style="color:#e95d29">{{ $urlStatus }}#rating</a></p>
+  </div>
 </body>
 </html>

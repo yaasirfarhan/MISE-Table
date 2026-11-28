@@ -1,0 +1,3 @@
+/* Halaman Cetak struk di layout penjual (Tailwind v4): lihat catatan di penjual-rekap.css */
+@import url("staf.css") layer(components);
+@import url("struk.css") layer(components);

@@ -87,10 +87,8 @@ class KasirController extends Controller
             Pembayaran::STATUS_MENUNGGU => view('penjual.kasir.qris', [
                 'pembayaran' => $pembayaran->load('pesanan.bagianLapak.item'),
             ]),
-            Pembayaran::STATUS_LUNAS => redirect()->route('penjual.struk.show', [
-                $pembayaran->pesanan->bagianLapak()->where('lapak_id', $this->lapakAktif()->id)->firstOrFail(),
-                'dari' => 'kasir',
-            ]),
+            Pembayaran::STATUS_LUNAS => redirect()->route('penjual.struk',
+                $pembayaran->pesanan->bagianLapak()->where('lapak_id', $this->lapakAktif()->id)->firstOrFail()->id),
             default => redirect()
                 ->route('penjual.kasir.index')
                 ->withErrors(['kasir' => "QRIS {$pembayaran->pesanan->nomor_transaksi} sudah {$pembayaran->status}."]),
@@ -126,19 +124,15 @@ class KasirController extends Controller
         };
     }
 
-    // Pesanan lunas → kirim struk email (kalau ada email) lalu buka P-06 dan langsung cetak.
+    // Pesanan lunas → kirim struk email (kalau ada email) lalu buka P-06 (StrukController milik Yaasir).
     // Dipanggil SETELAH transaksi database selesai: gagal email/cetak tidak membatalkan pesanan.
     private function keStruk(Pesanan $pesanan)
     {
-        $pembayaran = $pesanan->pembayaran->first();
-        $terkirim = app(StrukService::class)->kirimEmail($pembayaran);
-
-        $pesan = "Pesanan #{$pesanan->nomor_antrean} tersimpan dan diteruskan ke dapur."
-            . ($terkirim ? ' Struk dikirim ke email pembeli.' : '');
+        app(StrukService::class)->kirimSetelahLunas($pesanan->id);
 
         return redirect()
-            ->route('penjual.struk.show', [$pesanan->bagianLapak->first(), 'dari' => 'kasir', 'cetak' => 1])
-            ->with('pesan', $pesan)
+            ->route('penjual.struk', $pesanan->bagianLapak->first()->id)
+            ->with('sukses', "Pesanan #{$pesanan->nomor_antrean} tersimpan dan diteruskan ke dapur.")
             ->with('struk', $this->dataStruk($pesanan));
     }
 

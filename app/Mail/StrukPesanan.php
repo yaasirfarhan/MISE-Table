@@ -3,28 +3,33 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-// [Tugas 5] Email struk digital. Isinya disusun StrukService::untukPembayaran(),
-// Mailable ini hanya membungkusnya menjadi email (subjek + template).
-class StrukPesanan extends Mailable
+class StrukPesanan extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public readonly array $struk)
+    public int $tries = 3;
+
+    public function __construct(public array $struk)
     {
+        $this->afterCommit();   // jangan kirim sebelum transaksi database selesai
     }
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Struk {$this->struk['nomor_struk']} · {$this->struk['kantin']}");
+        return new Envelope(subject: 'Struk pesanan '.$this->struk['nomor'].' · Mise Table');
     }
 
     public function content(): Content
     {
-        return new Content(view: 'emails.struk', with: ['s' => $this->struk]);
+        return new Content(view: 'emails.struk', with: [
+            's' => $this->struk,
+            'urlStatus' => url('/pesanan/'.$this->struk['token']),
+        ]);
     }
 }

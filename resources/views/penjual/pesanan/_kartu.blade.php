@@ -33,7 +33,7 @@
                 <span class="rounded-full bg-oranye px-2.5 py-0.5 text-[11px] font-extrabold uppercase leading-[14px] tracking-[0.05em] text-white">Baru</span>
             @endif
             <span class="rounded-full px-2.5 py-1 text-[11px] font-bold leading-[14px] tracking-[0.04em] {{ $warnaSumber }}">{{ $labelSumber }}</span>
-            <a href="{{ route('penjual.struk.show', [$bagian, 'dari' => 'pesanan']) }}" title="Cetak struk #{{ $p->nomor_antrean }}"
+            <a href="{{ route('penjual.struk', $bagian->id) }}" title="Cetak struk #{{ $p->nomor_antrean }}"
                aria-label="Cetak struk pesanan #{{ $p->nomor_antrean }}"
                class="grid size-7 place-items-center rounded-full text-teks-sekunder hover:bg-isian hover:text-navy-900">
                 <svg class="size-4" {!! $ikon !!}><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>

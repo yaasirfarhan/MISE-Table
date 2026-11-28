@@ -3,168 +3,117 @@
 namespace App\Services;
 
 use App\Mail\StrukPesanan;
-use App\Models\ItemPesanan;
-use App\Models\Pembayaran;
-use App\Models\Pesanan;
-use App\Models\PesananLapak;
-use Illuminate\Support\Collection;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Route;
-use Throwable;
 
-/**
- * [Tugas 5] Menyusun isi struk (PRD 8.11) untuk dua keperluan:
- *  - untukBagian():     struk cetak 58 mm milik SATU lapak (P-06, dicetak penjual),
- *  - untukPembayaran(): struk email untuk SATU pembayaran (pelanggan solo, kasir, atau anggota grup).
- *
- * Keduanya menghasilkan array dengan bentuk yang sama, jadi view cetak dan view email
- * cukup membaca satu bentuk data. Service ini tidak mengubah pesanan sama sekali:
- * gagal cetak atau gagal kirim email tidak pernah membatalkan atau menggandakan transaksi.
- */
+/** Menyusun struk (cetak 58 mm dan email) dan mengirim email lewat queue. */
 class StrukService
 {
-    // Struk cetak satu bagian lapak. Pesanan grup/lintas lapak: lapak lain tidak ikut tercetak.
-    public function untukBagian(PesananLapak $bagian): array
+    private const AKTIF = ['diterima', 'dimasak', 'siap', 'selesai'];
+
+    /** Struk satu bagian lapak untuk dicetak penjual. 404 jika tidak ada, 403 jika bukan lapaknya. */
+    public function untukPenjual(int $pesananLapakId, User $user): array
     {
-        $bagian->loadMissing('lapak', 'item.anggota', 'pesanan.kantin', 'pesanan.pembayaran');
-        $pesanan = $bagian->pesanan;
-        $lunas = $pesanan->pembayaran->where('status', Pembayaran::STATUS_LUNAS);
+        $bagian = DB::table('pesanan_lapak as pl')->join('lapak as l', 'l.id', '=', 'pl.lapak_id')
+            ->where('pl.id', $pesananLapakId)->first(['pl.pesanan_id', 'pl.lapak_id', 'l.penjual_id']);
 
-        // Uang diterima dan kembalian hanya untuk transaksi tunai di kasir (satu pembayaran).
-        $tunai = $pesanan->sumber === Pesanan::SUMBER_KASIR && $lunas->count() === 1
-            && $lunas->first()->metode === Pembayaran::METODE_TUNAI
-            ? $lunas->first() : null;
+        abort_if(! $bagian, 404);
+        abort_unless((int) $bagian->penjual_id === $user->id, 403);
 
-        $blok = $this->blokBagian($bagian, $bagian->item->where('dibatalkan', false));
+        $s = $this->susun((int) $bagian->pesanan_id, (int) $bagian->lapak_id);
+        $s['bagian'][0]['qr'] = $this->qrSvg($s['bagian'][0]['kode']);
+        $s['punyaEmail'] = filled($s['email']);
+        unset($s['email'], $s['token']);   // penjual tidak melihat email dan token pelanggan
 
-        return $this->susun($pesanan, [$blok], [
-            'nomor_struk'   => $pesanan->nomor_transaksi,
-            'total'         => $blok['subtotal'],
-            'metode'        => $this->labelMetode($lunas->pluck('metode')->unique()),
-            'lunas'         => $lunas->isNotEmpty(),
-            'uang_diterima' => $tunai?->uang_diterima,
-            'kembalian'     => $tunai?->kembalian,
-            'waktu'         => $lunas->max('dibayar_pada') ?? $pesanan->diteruskan_pada ?? $pesanan->created_at,
-        ]);
+        return $s;
     }
 
-    // Struk email satu pembayaran. Grup: hanya item milik anggota yang ditagih (talangan tetap
-    // mencatat pemilik item, karena yang disaring adalah anggota_grup_id pemilik tagihan).
-    public function untukPembayaran(Pembayaran $pembayaran): array
+    /** Susun isi struk. $lapakId null = semua bagian pesanan (untuk email pelanggan). */
+    public function susun(int $pesananId, ?int $lapakId = null): array
     {
-        $pembayaran->loadMissing('anggota', 'pesanan.kantin', 'pesanan.bagianLapak.lapak', 'pesanan.bagianLapak.item.anggota');
-        $pesanan = $pembayaran->pesanan;
+        $p = DB::table('pesanan as p')->join('kantin as k', 'k.id', '=', 'p.kantin_id')->where('p.id', $pesananId)
+            ->first(['p.id', 'p.nomor_transaksi', 'p.nomor_antrean', 'p.nama_pemesan', 'p.email_pemesan', 'p.token_akses',
+                'p.sumber', 'p.diteruskan_pada', 'p.created_at', 'k.nama as kantin', 'k.lokasi']);
+        abort_if(! $p, 404);
 
-        $blok = [];
-        foreach ($pesanan->bagianLapak->sortBy(fn ($b) => $b->lapak->nomor) as $bagian) {
-            $item = $bagian->item->where('dibatalkan', false)
-                ->when($pembayaran->anggota_grup_id, fn ($c) => $c->where('anggota_grup_id', $pembayaran->anggota_grup_id));
+        $bagian = DB::table('pesanan_lapak as pl')->join('lapak as l', 'l.id', '=', 'pl.lapak_id')
+            ->where('pl.pesanan_id', $pesananId)->whereIn('pl.status', self::AKTIF)
+            ->when($lapakId, fn ($q) => $q->where('pl.lapak_id', $lapakId))
+            ->orderBy('l.nomor')->get(['pl.id', 'pl.kode_ambil', 'l.nomor', 'l.nama']);
+        abort_if($bagian->isEmpty(), 404);
 
-            if ($item->isNotEmpty()) {
-                $blok[] = $this->blokBagian($bagian, $item);
-            }
-        }
+        $item = DB::table('item_pesanan')->whereIn('pesanan_lapak_id', $bagian->pluck('id'))->where('dibatalkan', false)
+            ->get(['pesanan_lapak_id', 'nama_menu', 'harga_satuan', 'jumlah', 'subtotal'])->groupBy('pesanan_lapak_id');
 
-        $tunai = $pembayaran->metode === Pembayaran::METODE_TUNAI;
+        $hasil = $bagian->map(function ($b) use ($item) {
+            $baris = ($item[$b->id] ?? collect())->map(fn ($i) => [
+                'nama' => $i->nama_menu, 'harga' => (int) $i->harga_satuan, 'jumlah' => (int) $i->jumlah, 'subtotal' => (int) $i->subtotal,
+            ])->values()->all();
 
-        return $this->susun($pesanan, $blok, [
-            'nomor_struk'   => $pembayaran->nomor_struk ?? $pesanan->nomor_transaksi,
-            'total'         => (int) $pembayaran->jumlah,
-            'metode'        => $this->labelMetode(collect([$pembayaran->metode])),
-            'lunas'         => $pembayaran->status === Pembayaran::STATUS_LUNAS,
-            'uang_diterima' => $tunai ? $pembayaran->uang_diterima : null,
-            'kembalian'     => $tunai ? $pembayaran->kembalian : null,
-            'waktu'         => $pembayaran->dibayar_pada ?? $pesanan->created_at,
-            'pemesan'       => $pembayaran->anggota?->nama ?? $pesanan->nama_pemesan,
-        ]);
+            return ['lapak' => "Lapak {$b->nomor} · {$b->nama}", 'kode' => $b->kode_ambil, 'item' => $baris,
+                'subtotal' => array_sum(array_column($baris, 'subtotal'))];
+        })->values()->all();
+
+        $total = array_sum(array_column($hasil, 'subtotal'));
+        $bayar = DB::table('pembayaran')->where('pesanan_id', $pesananId)->where('status', 'lunas')
+            ->get(['metode', 'jumlah', 'uang_diterima', 'kembalian']);
+        $label = ['qris' => 'QRIS', 'tunai' => 'Tunai'];
+        $metode = $bayar->pluck('metode')->unique()->map(fn ($m) => $label[$m] ?? $m)->implode(' + ');
+
+        // Uang diterima & kembalian hanya untuk tunai tunggal yang nilainya sama dengan struk
+        $t = $bayar->first();
+        $tunai = $bayar->count() === 1 && $t->metode === 'tunai' && $t->uang_diterima !== null && (int) $t->jumlah === $total
+            ? ['diterima' => (int) $t->uang_diterima, 'kembalian' => (int) $t->kembalian] : null;
+
+        return [
+            'pesananId' => $pesananId, 'kantin' => $p->kantin, 'lokasi' => $p->lokasi, 'sumber' => $p->sumber,
+            'nomor' => $p->nomor_transaksi, 'antrean' => $p->nomor_antrean,
+            'waktu' => Carbon::parse($p->diteruskan_pada ?? $p->created_at)->format('d/m/Y H:i'),
+            'pemesan' => $p->nama_pemesan ?: 'Pembeli',
+            'email' => $p->email_pemesan, 'token' => $p->token_akses,
+            'bagian' => $hasil, 'total' => $total, 'metode' => $metode ?: '-', 'tunai' => $tunai, 'lunas' => $bayar->isNotEmpty(),
+        ];
     }
 
-    // Kirim struk ke email pemesan. Dipanggil SETELAH pembayaran lunas, oleh kasir (Tugas 4)
-    // dan oleh alur pembayaran online/webhook (Tugas 3). Aman dipanggil berkali-kali:
-    // email hanya terkirim sekali per pembayaran. Mengembalikan true bila email terkirim.
-    public function kirimEmail(Pembayaran $pembayaran): bool
+    /** Kirim email struk lewat queue. Kegagalan tidak pernah membatalkan transaksi. */
+    public function kirimEmail(int $pesananId): bool
     {
-        $pembayaran->loadMissing('anggota', 'pesanan');
-        $email = $pembayaran->anggota?->email ?? $pembayaran->pesanan->email_pemesan;
-
-        if ($pembayaran->status !== Pembayaran::STATUS_LUNAS || blank($email)) {
-            return false;
-        }
-
-        // "Klaim" pengiriman secara atomik: hanya satu proses yang berhasil mengisi kolom ini,
-        // jadi dua request bersamaan (misal webhook + cek manual) tidak mengirim dua email.
-        $diklaim = Pembayaran::whereKey($pembayaran->id)
-            ->whereNull('email_terkirim_pada')
-            ->update(['email_terkirim_pada' => now()]);
-
-        if ($diklaim === 0) {
-            return false;
-        }
-
         try {
-            Mail::to($email)->send(new StrukPesanan($this->untukPembayaran($pembayaran)));
+            $s = $this->susun($pesananId);
+            if (blank($s['email'])) {
+                return false;
+            }
+
+            Mail::to($s['email'])->queue(new StrukPesanan($s));
+            DB::table('pembayaran')->where('pesanan_id', $pesananId)->where('status', 'lunas')->update(['email_terkirim_pada' => now()]);
 
             return true;
-        } catch (Throwable $e) {
-            // Email gagal tidak membatalkan transaksi (PRD 8.11). Klaim dilepas supaya bisa dicoba lagi.
+        } catch (\Throwable $e) {
             report($e);
-            Pembayaran::whereKey($pembayaran->id)->update(['email_terkirim_pada' => null]);
 
             return false;
         }
     }
 
-    // Kirim ulang dari halaman struk penjual: email yang sudah terkirim boleh dikirim lagi.
-    public function kirimUlangEmail(Pesanan $pesanan): int
+    /** Dipanggil alur pembayaran (webhook QRIS / kasir) setelah lunas; tidak mengirim dua kali. */
+    public function kirimSetelahLunas(int $pesananId): void
     {
-        $terkirim = 0;
+        $sudah = DB::table('pembayaran')->where('pesanan_id', $pesananId)->where('status', 'lunas')->whereNotNull('email_terkirim_pada')->exists();
 
-        foreach ($pesanan->pembayaran()->where('status', Pembayaran::STATUS_LUNAS)->get() as $pembayaran) {
-            $pembayaran->update(['email_terkirim_pada' => null]);
-            $terkirim += (int) $this->kirimEmail($pembayaran);
+        if (! $sudah) {
+            $this->kirimEmail($pesananId);
         }
-
-        return $terkirim;
     }
 
-    private function blokBagian(PesananLapak $bagian, Collection $item): array
+    /** QR dari kode ambil, digambar di server dengan bacon/bacon-qr-code (sudah terpasang lewat App\Support\QrSvg). */
+    private function qrSvg(string $kode): ?string
     {
-        return [
-            'lapak'      => "Lapak {$bagian->lapak->nomor} · {$bagian->lapak->nama}",
-            'kode_ambil' => $bagian->kode_ambil,
-            'status'     => $bagian->status,
-            'subtotal'   => (int) $item->sum('subtotal'),
-            'item'       => $item->map(fn (ItemPesanan $i) => [
-                'nama'     => $i->nama_menu,
-                'jumlah'   => (int) $i->jumlah,
-                'harga'    => (int) $i->harga_satuan,
-                'subtotal' => (int) $i->subtotal,
-                'catatan'  => $i->catatan,
-                'pemilik'  => $i->anggota?->nama,
-            ])->values()->all(),
-        ];
-    }
-
-    private function susun(Pesanan $pesanan, array $blok, array $bayar): array
-    {
-        $ada = fn (string $nama) => $pesanan->token_akses && Route::has($nama);
-
-        return $bayar + [
-            'kantin'          => $pesanan->kantin?->nama ?? 'Mise Table',
-            'lokasi'          => $pesanan->kantin?->lokasi,
-            'nomor_transaksi' => $pesanan->nomor_transaksi,
-            'antrean'         => $pesanan->nomor_antrean,
-            'pemesan'         => $pesanan->nama_pemesan,
-            'jenis'           => $pesanan->jenis,
-            'sumber'          => $pesanan->sumber,
-            'bagian'          => $blok,
-            'tautan_status'   => $ada('pesanan.show') ? route('pesanan.show', $pesanan->token_akses) : null,
-            'tautan_rating'   => $ada('rating.show') ? route('rating.show', $pesanan->token_akses) : null,
-        ];
-    }
-
-    private function labelMetode(Collection $metode): string
-    {
-        return $metode->map(fn ($m) => $m === Pembayaran::METODE_TUNAI ? 'Tunai' : 'QRIS')->implode(' + ') ?: '-';
+        try {
+            return \App\Support\QrSvg::dari($kode, 120);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

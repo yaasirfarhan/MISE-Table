@@ -7,10 +7,10 @@ use App\Http\Controllers\Penjual\KelolaMenuController;
 use App\Http\Controllers\Penjual\KasirController;
 use App\Http\Controllers\Penjual\PesananMasukController;
 use App\Http\Controllers\Penjual\PindaiController;
-use App\Http\Controllers\Penjual\RekapController;
-use App\Http\Controllers\Penjual\StrukController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanKantinController;
+use App\Http\Controllers\Penjual\RekapController;
+use App\Http\Controllers\Penjual\StrukController;
 use Illuminate\Support\Facades\Route;
 require __DIR__ . '/pelanggan.php';
 
@@ -50,14 +50,10 @@ Route::prefix('penjual')->name('penjual.')->middleware(['auth', 'peran:penjual']
     // P-02 Pindai QR kode ambil
     Route::get('/pindai', [PindaiController::class, 'index'])->name('pindai.index');
     Route::post('/pindai/{bagian}/serahkan', [PindaiController::class, 'serahkan'])->name('pindai.serahkan');
-
-    // P-05 Rekap harian (Tugas 5)
-    Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
+    Route::get('/rekap', [RekapController::class, 'index'])->name('rekap');
     Route::get('/rekap/unduh', [RekapController::class, 'unduh'])->name('rekap.unduh');
-
-    // P-06 Struk cetak (Tugas 5). Hanya GET untuk melihat/mencetak; kirim email lewat POST.
-    Route::get('/struk/{bagian}', [StrukController::class, 'show'])->name('struk.show');
-    Route::post('/struk/{bagian}/email', [StrukController::class, 'email'])->middleware('throttle:10,1')->name('struk.email');
+    Route::get('/struk/{pesananLapak}', [StrukController::class, 'tampil'])->whereNumber('pesananLapak')->name('struk');
+    Route::post('/struk/{pesananLapak}/email', [StrukController::class, 'kirim'])->whereNumber('pesananLapak')->middleware('throttle:10,1')->name('struk.email');
 });
 
 // === PENGELOLA (Tugas 1) ===

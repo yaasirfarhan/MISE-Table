@@ -3,64 +3,58 @@
 namespace App\Http\Controllers\Penjual;
 
 use App\Http\Controllers\Controller;
+use App\Models\Kantin;
 use App\Models\Lapak;
 use App\Services\RekapHarianService;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
-// [Tugas 5] P-05 Rekap harian penjual. Semua angka dihitung RekapHarianService;
-// controller hanya membaca filter (tanggal, cari, halaman) dan memilih tampilan.
 class RekapController extends Controller
 {
     public function index(Request $request, RekapHarianService $rekap)
     {
-        $lapak = $this->lapakAktif();
-        $tanggal = RekapHarianService::tanggal($request->query('tanggal'));
-        $cari = trim((string) $request->query('cari', ''));
+        [$lapak, $kantin] = $this->milik();
+        $tanggal = $this->tanggal($request);
+        $q = mb_substr(trim((string) $request->query('q')), 0, 60);
 
-        $d = $rekap->data($lapak, $tanggal);
-
-        // Pencarian hanya menyaring TABEL; kartu ringkasan tetap untuk seluruh hari.
-        $daftar = $d['transaksi'];
-        if ($cari !== '') {
-            $kata = mb_strtolower($cari);
-            $daftar = $daftar->filter(fn ($t) => str_contains(mb_strtolower($t['nomor'] . ' ' . $t['pemesan'] . ' ' . $t['kode']), $kata));
-        }
-
-        $halaman = max(1, $request->integer('halaman', 1));
-        $transaksi = new LengthAwarePaginator(
-            $daftar->forPage($halaman, RekapHarianService::PER_HALAMAN)->values(),
-            $daftar->count(),
-            RekapHarianService::PER_HALAMAN,
-            $halaman,
-            ['path' => $request->url(), 'pageName' => 'halaman', 'query' => $request->query()],
-        );
-
-        return view('penjual.rekap.index', compact('lapak', 'd', 'cari', 'transaksi'));
+        return view('penjual.rekap', ['d' => $rekap->data($lapak, $kantin, $tanggal, $q), 'lapak' => $lapak, 'q' => $q]);
     }
 
     public function unduh(Request $request, RekapHarianService $rekap)
     {
-        $lapak = $this->lapakAktif();
-        $tanggal = RekapHarianService::tanggal($request->query('tanggal'));
-        $baris = $rekap->csv($lapak, $tanggal);
+        [$lapak, $kantin] = $this->milik();
+        $tanggal = $this->tanggal($request);
+        $baris = $rekap->csv($lapak, $kantin, $tanggal);
 
         return response()->streamDownload(function () use ($baris) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8
+            fwrite($out, "\xEF\xBB\xBF");
 
             foreach ($baris as $b) {
                 fputcsv($out, $b, ',', '"', '');
             }
             fclose($out);
-        }, "rekap-lapak-{$lapak->nomor}-{$tanggal->format('Ymd')}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, "rekap-lapak-{$lapak->nomor}-".str_replace('-', '', $tanggal).'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    private function lapakAktif(): Lapak
+    private function milik(): array
     {
-        $lapak = auth()->user()->lapak;
-        abort_unless($lapak, 403, 'Akun ini belum punya lapak.');
+        $lapak = Lapak::query()->where('penjual_id', Auth::id())->firstOrFail();
+        Gate::authorize('lihat', $lapak);
 
-        return $lapak;
+        return [$lapak, Kantin::query()->findOrFail($lapak->kantin_id)];
+    }
+
+    private function tanggal(Request $request): string
+    {
+        $t = $request->query('tanggal');
+
+        try {
+            return Carbon::createFromFormat('!Y-m-d', is_string($t) ? $t : '')->toDateString();
+        } catch (\Throwable) {
+            return Carbon::today()->toDateString();
+        }
     }
 }
