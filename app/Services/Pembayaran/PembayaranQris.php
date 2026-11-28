@@ -65,6 +65,12 @@ class PembayaranQris implements MetodePembayaran
 
         $this->urlGambarQr = $this->ambilUrlQr($data['actions'] ?? []);
 
+        // URL gambar QR dari Midtrans disimpan sementara di cache (tidak ada kolomnya di tabel),
+        // supaya halaman M-07 bisa memberi tautan untuk simulator Sandbox.
+        if ($this->urlGambarQr) {
+            \Illuminate\Support\Facades\Cache::put("qris_url_{$pembayaran->id}", $this->urlGambarQr, now()->addHours(2));
+        }
+
         $pembayaran->update([
             'midtrans_order_id'       => $orderId,
             'midtrans_transaction_id' => $data['transaction_id'] ?? null,

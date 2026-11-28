@@ -72,8 +72,11 @@ class PembayaranController extends Controller
             'galatQris' => $galatQris,
             'batas'     => $pesanan->batas_bayar ?? $semua->max('batas_bayar'),
             'bisaTalangi' => $grup && $saya?->adalah_pembuat && $this->splitBill->talanganTersedia($grup),
+            // Hanya di Sandbox: URL gambar QR untuk ditempel di simulator QRIS Midtrans.
             'simulator' => ! config('services.midtrans.is_production') && $tagihan?->midtrans_transaction_id
-                ? "https://api.sandbox.midtrans.com/v2/qris/{$tagihan->midtrans_transaction_id}/qr-code" : null,
+                ? (\Illuminate\Support\Facades\Cache::get("qris_url_{$tagihan->id}")
+                    ?? "https://api.sandbox.midtrans.com/v2/qris/{$tagihan->midtrans_transaction_id}/qr-code")
+                : null,
         ]);
     }
 
