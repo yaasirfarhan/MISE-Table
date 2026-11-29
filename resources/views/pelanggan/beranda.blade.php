@@ -181,6 +181,28 @@
             init() {
                 this.pesananAktif = bacaPesananAktif();
                 if (awal.pesan) this.tampil(awal.pesan, false);
+                this.periksaPesananAktif();
+            },
+
+            // Kartu "Pesanan aktif" disimpan di browser, jadi bisa basi: pesanan sudah selesai/batal,
+            // atau database di-reset (link jadi 404). Tanyakan ke server; kalau tidak aktif lagi, buang.
+            async periksaPesananAktif() {
+                const d = this.pesananAktif;
+                if (!d) return;
+                try {
+                    const res = await fetch(d.url + '/status', { cache: 'no-store' });
+                    if (res.status === 404) return this.buangPesananAktif();
+                    if (!res.ok) return;
+                    const akar = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('[data-selesai]');
+                    if (!akar || akar.dataset.selesai === '1') return this.buangPesananAktif();
+                    // Perbarui nomor antrean (misal baru lunas setelah kartu disimpan).
+                    this.pesananAktif = { ...d, antrean: akar.dataset.antrean ? Number(akar.dataset.antrean) : null };
+                } catch (e) {}
+            },
+
+            buangPesananAktif() {
+                try { localStorage.removeItem('mise.pesananAktif'); } catch (e) {}
+                this.pesananAktif = null;
             },
 
             rupiah(n) {
