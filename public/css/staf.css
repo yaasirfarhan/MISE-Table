@@ -85,7 +85,9 @@ tr.perlu .no{background:none;color:var(--sekunder)}
 .lapak{display:flex;align-items:center;gap:16px}
 .lapak img,.thumb{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none}
 .thumb{display:grid;place-items:center;background:var(--isian);color:var(--sekunder)}
-.lapak b{display:block;font-size:1.1rem;font-weight:700;line-height:1.25}
+.lapak b{display:block;font-size:1.1rem;font-weight:700;line-height:1.25;white-space:nowrap}
+.lapak>div{min-width:0}
+.c-akun{overflow-wrap:anywhere}
 .lapak small{display:block;margin-top:3px;color:var(--sekunder);font-weight:600;font-size:.82rem}
 .akun-p{display:grid;gap:4px;justify-items:start}
 .akun-p span{display:flex;align-items:center;gap:6px;font-size:1rem;overflow-wrap:anywhere}
@@ -93,7 +95,7 @@ tr.perlu .no{background:none;color:var(--sekunder)}
 .ver{width:18px;height:18px;color:var(--navy-800)}
 .tag{display:inline-flex;align-items:center;gap:6px;margin-top:4px;background:var(--oranye-muda);color:#b3380f;border-radius:8px;padding:5px 10px;font-style:normal;font-weight:600;font-size:.82rem}
 .tag .ic{width:15px;height:15px}
-.status{display:flex;align-items:center;gap:14px}
+.status{display:flex;align-items:center;gap:12px;white-space:nowrap}
 .sw{width:52px;height:30px;border-radius:99px;border:0;background:var(--navy-800);position:relative;cursor:pointer;flex:none}
 .sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:all .15s}
 .sw.off{background:#dedcd8} .sw.off::after{right:auto;left:3px}

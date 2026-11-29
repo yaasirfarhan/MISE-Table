@@ -53,7 +53,7 @@
 
     <div class="tabel">
       <table>
-        <colgroup><col style="width:56px"><col><col style="width:22%"><col style="width:140px"><col style="width:104px"><col style="width:222px"></colgroup>
+        <colgroup><col style="width:56px"><col><col style="width:21%"><col style="width:180px"><col style="width:112px"><col style="width:208px"></colgroup>
         <thead>
           <tr><th>No. Lapak</th><th>Lapak</th><th>Akun penjual</th><th>Status operasional</th><th>Menu aktif</th><th class="kanan">Aksi</th></tr>
         </thead>
