@@ -31,8 +31,3 @@
 @view-transition {
     navigation: auto;
 }
-
-/* Sediakan tempat scrollbar dari awal supaya halaman tidak bergeser */
-html {
-    scrollbar-gutter: stable;
-}
