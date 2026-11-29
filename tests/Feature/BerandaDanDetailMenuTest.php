@@ -188,6 +188,27 @@ class BerandaDanDetailMenuTest extends TestCase
             && $r['total'] === 2 * $ayam->harga + $esTeh->harga);
     }
 
+    public function test_tombol_kurangi_mengurangi_satu_porsi_dan_angka_per_menu(): void
+    {
+        $ayam = $this->menu('Nasi Ayam Goreng');
+
+        $this->tambah($ayam->id, 2)->assertOk()->assertJsonPath('per_menu.'.$ayam->id, 2);
+
+        $this->postJson(route('keranjang.kurangi'), ['menu_id' => $ayam->id])->assertOk()
+            ->assertJson(['jumlah_item' => 1, 'total' => $ayam->harga])
+            ->assertJsonPath('per_menu.'.$ayam->id, 1);
+
+        // Sampai nol: menu hilang dari keranjang, tombol kembali jadi "+" saja.
+        $this->postJson(route('keranjang.kurangi'), ['menu_id' => $ayam->id])->assertOk()
+            ->assertJson(['jumlah_item' => 0, 'total' => 0, 'per_menu' => []]);
+
+        // Mengurangi menu yang tidak ada di keranjang tidak membuat jumlah negatif.
+        $this->postJson(route('keranjang.kurangi'), ['menu_id' => $ayam->id])->assertOk()
+            ->assertJson(['jumlah_item' => 0]);
+
+        $this->get(route('beranda'))->assertOk()->assertSee('data-menu="'.$ayam->id.'"', false);
+    }
+
     public function test_harga_yang_dikirim_browser_diabaikan(): void
     {
         $ayam = $this->menu('Nasi Ayam Goreng');

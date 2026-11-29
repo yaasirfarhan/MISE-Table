@@ -166,9 +166,25 @@ class KeranjangController extends Controller
                 'pesan' => $pesan,
                 'jumlah_item' => $ringkasan['jumlah'],
                 'total' => $ringkasan['total'],
+                'per_menu' => $ringkasan['per_menu'],
             ]);
         }
 
         return redirect()->route('beranda')->with('status', $pesan);
+    }
+
+    // Tombol − di kartu beranda: kurangi satu porsi menu dari keranjang (JSON).
+    public function kurangi(Request $request, KeranjangSolo $keranjang)
+    {
+        $data = $request->validate(['menu_id' => ['required', 'integer']]);
+
+        $keranjang->kurangiSatu((int) $data['menu_id']);
+        $ringkasan = $keranjang->ringkasan();
+
+        return response()->json([
+            'jumlah_item' => $ringkasan['jumlah'],
+            'total' => $ringkasan['total'],
+            'per_menu' => $ringkasan['per_menu'],
+        ]);
     }
 }

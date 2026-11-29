@@ -32,8 +32,6 @@
     @if ($alasan)
         <span class="rounded-full bg-isian px-2 py-1 text-[10px] font-semibold text-teks-redup">{{ $alasan }}</span>
     @else
-        <button type="button" @click="tambah({{ $menu->id }})" :disabled="sibuk"
-                class="tombol-tambah grid size-9 shrink-0 place-items-center rounded-full bg-navy-800 text-lg font-bold leading-none text-teks-di-gelap disabled:opacity-50"
-                aria-label="Tambah {{ $menu->nama }}">+</button>
+        @include('pelanggan.partials.stepper', ['menu' => $menu, 'bulat' => true])
     @endif
 </article>

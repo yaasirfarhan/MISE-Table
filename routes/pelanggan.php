@@ -24,6 +24,9 @@ Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang
 Route::post('/keranjang/tambah', [KeranjangController::class, 'tambah'])
     ->middleware('throttle:60,1')
     ->name('keranjang.tambah');
+Route::post('/keranjang/kurangi', [KeranjangController::class, 'kurangi'])
+    ->middleware('throttle:60,1')
+    ->name('keranjang.kurangi');
 Route::post('/keranjang/bayar', [KeranjangController::class, 'bayar'])
     ->middleware('throttle:20,1')
     ->name('keranjang.bayar');

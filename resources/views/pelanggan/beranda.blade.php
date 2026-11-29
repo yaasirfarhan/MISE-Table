@@ -172,6 +172,7 @@
         Alpine.data('beranda', (awal) => ({
             jumlah: awal.jumlah,
             total: awal.total,
+            qty: { ...(awal.per_menu || {}) }, // porsi tiap menu di keranjang: {menu_id: n}
             tab: awal.tab,
             pesananAktif: null,
             pesan: '',
@@ -218,9 +219,10 @@
 
             // Kirim 1 porsi ke server. Jumlah dan total diambil dari jawaban server,
             // bukan dihitung di browser.
-            async tambah(menuId) {
+            async tambah(menuId, ev) {
                 if (this.sibuk) return;
                 this.sibuk = true;
+                const tombol = ev?.currentTarget;
                 try {
                     const res = await fetch(@js(route('keranjang.tambah')), {
                         method: 'POST',
@@ -236,14 +238,49 @@
                         this.tampil(data.message || 'Gagal menambahkan ke keranjang.', true);
                         return;
                     }
-                    this.jumlah = data.jumlah_item;
-                    this.total = data.total;
+                    this.terapkan(data, menuId, 'naik');
+                    if (tombol && window.MiseAnimasi) window.MiseAnimasi.terbangKeKeranjang(tombol);
                     this.tampil(data.pesan, false);
                 } catch (e) {
                     this.tampil('Koneksi bermasalah. Coba lagi.', true);
                 } finally {
                     this.sibuk = false;
                 }
+            },
+
+            // Tombol − : kurangi satu porsi. Sama seperti tambah, angka diambil dari server.
+            async kurangi(menuId) {
+                if (this.sibuk || !(this.qty[menuId] > 0)) return;
+                this.sibuk = true;
+                try {
+                    const res = await fetch(@js(route('keranjang.kurangi')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                        },
+                        body: JSON.stringify({ menu_id: menuId }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        this.tampil(data.message || 'Gagal mengubah keranjang.', true);
+                        return;
+                    }
+                    this.terapkan(data, menuId, 'turun');
+                } catch (e) {
+                    this.tampil('Koneksi bermasalah. Coba lagi.', true);
+                } finally {
+                    this.sibuk = false;
+                }
+            },
+
+            // Simpan jawaban server lalu jalankan animasi angka bergulir di semua kartu menu itu.
+            terapkan(data, menuId, arah) {
+                this.jumlah = data.jumlah_item;
+                this.total = data.total;
+                this.qty = { ...(data.per_menu || {}) };
+                if (window.MiseAnimasi) this.$nextTick(() => window.MiseAnimasi.gulirAngka(menuId, arah));
             },
         }));
     });

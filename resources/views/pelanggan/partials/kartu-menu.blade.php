@@ -49,9 +49,7 @@
                 <span class="grid size-8 place-items-center rounded-lg bg-isian text-teks-redup" aria-label="{{ $alasan }}">⊘</span>
             @else
                {{-- [MAGFIRAH · M-01] Tombol tambah: memanggil tambah() milik komponen Alpine 'beranda' --}}
-                <button type="button" @click="tambah({{ $menu->id }})" :disabled="sibuk"
-                        class="tombol-tambah grid size-8 place-items-center rounded-lg bg-navy-800 text-lg font-bold leading-none text-teks-di-gelap disabled:opacity-50"
-                        aria-label="Tambah {{ $menu->nama }}">+</button>
+                @include('pelanggan.partials.stepper', ['menu' => $menu])
             @endif
         </div>
     </div>

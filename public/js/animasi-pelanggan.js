@@ -60,3 +60,87 @@
     }).observe(el, { childList: true, characterData: true, subtree: true });
   });
 })();
+
+// ---------- Animasi keranjang di beranda (dipanggil dari komponen Alpine 'beranda') ----------
+// Memakai Web Animations API: foto menu terbang melengkung ke bar keranjang,
+// partikel meletup dari tombol +, dan angka di tombol "− n +" bergulir.
+window.MiseAnimasi = (function () {
+  'use strict';
+  var diam = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var warna = ['#f26a2e', '#fbbf24', '#1a2338', '#22c55e', '#fb7185'];
+
+  function letupan(x, y) {
+    for (var i = 0; i < 10; i++) {
+      var p = document.createElement('i');
+      p.className = 'pl-partikel';
+      p.style.left = (x - 3) + 'px';
+      p.style.top = (y - 3) + 'px';
+      p.style.background = warna[i % warna.length];
+      document.body.appendChild(p);
+      var sudut = (Math.PI * 2 * i) / 10 + Math.random() * 0.5;
+      var jarak = 22 + Math.random() * 22;
+      p.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: 'translate(' + Math.cos(sudut) * jarak + 'px,' + Math.sin(sudut) * jarak + 'px) scale(.2)', opacity: 0 }
+      ], { duration: 520 + Math.random() * 200, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = function () { this.effect.target.remove(); };
+    }
+  }
+
+  function goyangBar() {
+    var bar = document.querySelector('.bar-keranjang > div');
+    if (!bar) return;
+    bar.classList.remove('goyang'); void bar.offsetWidth; bar.classList.add('goyang');
+  }
+
+  function terbangKeKeranjang(tombol) {
+    if (diam || !tombol || !tombol.animate) return;
+    var a = tombol.getBoundingClientRect();
+    letupan(a.left + a.width / 2, a.top + a.height / 2);
+
+    var kartu = tombol.closest('article');
+    var foto = kartu && kartu.querySelector('img');
+    var asal = (foto || tombol).getBoundingClientRect();
+
+    var terbang = foto ? foto.cloneNode() : document.createElement('div');
+    terbang.className = 'pl-terbang';
+    terbang.removeAttribute('loading');
+    var ukuran = 64;
+    terbang.style.width = ukuran + 'px';
+    terbang.style.height = ukuran + 'px';
+    terbang.style.left = (asal.left + asal.width / 2 - ukuran / 2) + 'px';
+    terbang.style.top = (asal.top + asal.height / 2 - ukuran / 2) + 'px';
+    if (!foto) terbang.style.background = '#f26a2e';
+    document.body.appendChild(terbang);
+
+    // Tunggu bar keranjang tampil (item pertama membuatnya muncul), baru hitung tujuan.
+    requestAnimationFrame(function () {
+      var bar = document.querySelector('.bar-keranjang > div');
+      var t = bar && bar.getBoundingClientRect();
+      var tx = t && t.width ? t.left + 40 : window.innerWidth / 2;
+      var ty = t && t.width ? t.top + t.height / 2 : window.innerHeight - 40;
+      var dx = tx - (asal.left + asal.width / 2);
+      var dy = ty - (asal.top + asal.height / 2);
+      var naik = Math.min(160, Math.abs(dy) * 0.5 + 60);
+
+      terbang.animate([
+        { transform: 'translate(0,0) scale(.6) rotate(0deg)', opacity: 0, offset: 0 },
+        { transform: 'translate(0,-12px) scale(1.05) rotate(-6deg)', opacity: 1, offset: 0.15 },
+        { transform: 'translate(' + dx * 0.45 + 'px,' + (dy * 0.45 - naik) + 'px) scale(.8) rotate(-18deg)', opacity: 1, offset: 0.5 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.18) rotate(10deg)', opacity: 0.4, offset: 1 }
+      ], { duration: 850, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).onfinish = function () {
+        terbang.remove();
+        goyangBar();
+      };
+    });
+  }
+
+  function gulirAngka(menuId, arah) {
+    document.querySelectorAll('.stepper[data-menu="' + menuId + '"] .st-angka b').forEach(function (b) {
+      b.classList.remove('naik', 'turun'); void b.offsetWidth;
+      if (!diam) b.classList.add(arah === 'turun' ? 'turun' : 'naik');
+    });
+    if (arah === 'turun') goyangBar();
+  }
+
+  return { terbangKeKeranjang: terbangKeKeranjang, gulirAngka: gulirAngka };
+})();

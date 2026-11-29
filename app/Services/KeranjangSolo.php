@@ -45,6 +45,20 @@ class KeranjangSolo
         session([self::KUNCI => $baris]);
     }
 
+    // Kurangi satu porsi menu (tombol − di kartu beranda). Baris tanpa catatan
+    // dikurangi lebih dulu supaya catatan khusus pelanggan tidak hilang duluan.
+    public function kurangiSatu(int $menuId): void
+    {
+        $baris = collect($this->semua())->where('menu_id', $menuId);
+        if ($baris->isEmpty()) {
+            return;
+        }
+
+        $polos = md5($menuId.'|');
+        $kunci = $baris->has($polos) ? $polos : $baris->keys()->last();
+        $this->ubahJumlah($kunci, (int) $baris[$kunci]['jumlah'] - 1);
+    }
+
     // [MAGFIRAH · M-04] Ubah jumlah satu baris. Jumlah 0 (atau kurang) berarti hapus baris.
     public function ubahJumlah(string $kunci, int $jumlah): void
     {
@@ -80,7 +94,7 @@ class KeranjangSolo
     {
         $baris = collect($this->semua());
         if ($baris->isEmpty()) {
-            return ['jumlah' => 0, 'total' => 0];
+            return ['jumlah' => 0, 'total' => 0, 'per_menu' => []];
         }
 
         $harga = Menu::query()->whereIn('id', $baris->pluck('menu_id')->unique())->pluck('harga', 'id');
@@ -88,6 +102,8 @@ class KeranjangSolo
         return [
             'jumlah' => (int) $baris->sum('jumlah'),
             'total' => (int) $baris->sum(fn ($b) => ($harga[$b['menu_id']] ?? 0) * $b['jumlah']),
+            // Jumlah porsi tiap menu, untuk tombol "− n +" di kartu beranda.
+            'per_menu' => $baris->groupBy('menu_id')->map(fn ($g) => (int) $g->sum('jumlah'))->all(),
         ];
     }
 

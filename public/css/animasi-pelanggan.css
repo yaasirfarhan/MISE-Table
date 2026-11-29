@@ -29,11 +29,47 @@
   .kartu-menu:hover, .kartu-favorit:hover { transform: translateY(-4px); box-shadow: 0 14px 28px -16px rgba(17,26,46,.35) }
   .kartu-menu:hover img { transform: scale(1.06) }
 }
-.kartu-menu:active, .kartu-favorit:active { transform: scale(.98) }
 
-/* Tombol + memantul saat ditekan */
-.tombol-tambah { transition: transform .15s ease }
-.tombol-tambah:active { animation: pl-tekan .35s ease }
+/* ---------- Tombol "+" yang melebar jadi "− n +" ---------- */
+.stepper {
+  --h: 32px; --r: 8px; --lebar: 100px;
+  display: inline-flex; align-items: center; justify-content: flex-end; flex: none;
+  height: var(--h); width: var(--h); border-radius: var(--r); overflow: hidden; position: relative;
+  background: #1a2338; color: #fff;
+  transition: width .5s cubic-bezier(.34,1.56,.64,1), background-color .3s ease, box-shadow .3s ease;
+}
+.stepper-bulat { --h: 36px; --r: 999px; --lebar: 112px }
+.stepper.terbuka { width: var(--lebar); background: #f26a2e; box-shadow: 0 8px 18px -8px rgba(242,106,46,.7) }
+.stepper button {
+  width: var(--h); height: var(--h); flex: none; display: grid; place-items: center;
+  border: 0; background: none; color: inherit; cursor: pointer; padding: 0; border-radius: var(--r);
+}
+.stepper button:disabled { cursor: progress }
+.stepper button:focus-visible { outline: 2px solid #fff; outline-offset: -4px }
+.stepper svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round }
+.st-angka { flex: 1; min-width: 0; height: 100%; display: grid; place-items: center; overflow: hidden; font-weight: 800; font-size: .9rem }
+.st-angka b { display: block }
+.st-kurang, .st-angka { opacity: 0; transform: scale(.4); transition: opacity .2s ease, transform .35s cubic-bezier(.34,1.56,.64,1) }
+.stepper.terbuka .st-kurang, .stepper.terbuka .st-angka { opacity: 1; transform: none; transition-delay: .12s }
+.st-tambah svg { transition: transform .45s cubic-bezier(.34,1.56,.64,1) }
+.st-tambah:active svg { transform: rotate(90deg) scale(.8) }
+.stepper:not(.terbuka) .st-tambah:hover svg { transform: rotate(90deg) }
+
+/* Angka bergulir: naik saat bertambah, turun saat berkurang */
+@keyframes pl-gulir-naik  { from { transform: translateY(110%); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes pl-gulir-turun { from { transform: translateY(-110%); opacity: 0 } to { transform: none; opacity: 1 } }
+.st-angka b.naik  { animation: pl-gulir-naik .35s cubic-bezier(.2,.9,.3,1.2) }
+.st-angka b.turun { animation: pl-gulir-turun .35s cubic-bezier(.2,.9,.3,1.2) }
+
+/* Partikel kecil yang meletup dari tombol + (dibuat oleh JS) */
+.pl-partikel { position: fixed; z-index: 60; width: 7px; height: 7px; border-radius: 50%; pointer-events: none }
+/* Foto menu yang terbang ke keranjang (dibuat oleh JS) */
+.pl-terbang {
+  position: fixed; z-index: 60; pointer-events: none; object-fit: cover;
+  border-radius: 14px; box-shadow: 0 12px 30px -8px rgba(17,26,46,.5); border: 2px solid #fff;
+}
+@keyframes pl-goyang { 0%,100% { transform: none } 25% { transform: scale(1.05) rotate(-1.5deg) } 50% { transform: scale(.98) rotate(1deg) } 75% { transform: scale(1.02) } }
+.bar-keranjang > div.goyang { animation: pl-goyang .5s ease }
 
 /* Bar keranjang naik dari bawah, angka item "pop" saat bertambah */
 .bar-keranjang > div { animation: pl-bar .4s cubic-bezier(.2,.8,.2,1) both }
