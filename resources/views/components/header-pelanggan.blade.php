@@ -1,10 +1,11 @@
 {{-- [MAGFIRAH · Tugas 2 · M-01] Header navy halaman pelanggan (PRD 12).
-     Props: judul, keterangan, merek (khusus beranda), kembali (url), keranjang (url), jumlah.
+     Props: judul, keterangan, merek (khusus beranda), kembali (url), keranjang (url), jumlah,
+     lebar (kelas max-w isi header, supaya sejajar dengan konten halaman yang lebih sempit).
      Slot: isi bebas di bawah judul (misal kode grup); slot 'kanan' untuk elemen di pojok kanan atas. --}}
-@props(['judul', 'keterangan' => null, 'merek' => false, 'kembali' => null, 'keranjang' => null, 'jumlah' => 0])
+@props(['judul', 'keterangan' => null, 'merek' => false, 'kembali' => null, 'keranjang' => null, 'jumlah' => 0, 'lebar' => 'max-w-5xl'])
 
 <header class="hdr-pelanggan rounded-b-[28px] bg-navy-800 px-4 pb-6 pt-5 text-teks-di-gelap">
-    <div class="mx-auto max-w-5xl">
+    <div class="mx-auto {{ $lebar }}">
         <div class="flex items-center justify-between">
             @if ($kembali)
                 <a href="{{ $kembali }}" class="grid size-9 place-items-center rounded-full bg-white/12" aria-label="Kembali">←</a>

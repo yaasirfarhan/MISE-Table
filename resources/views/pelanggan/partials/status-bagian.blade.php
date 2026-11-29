@@ -22,7 +22,8 @@
      data-antrean="{{ $pesanan->nomor_antrean }}"
      data-judul="{{ $judul }}"
      data-keterangan="{{ $keterangan }}"
-     class="grid gap-4 md:grid-cols-2 md:items-start">
+     {{-- Satu lapak: satu kolom penuh. Dua lapak atau lebih: dua kolom di layar lebar. --}}
+     @class(['grid gap-4', 'md:grid-cols-2 md:items-start' => $bagian->count() > 1])>
 
     {{-- [MAGFIRAH · M-08] Pesanan belum dibayar --}}
     @if ($menunggu_bayar)

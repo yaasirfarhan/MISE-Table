@@ -4,7 +4,8 @@
 @section('judul', $judul)
 
 @section('header')
-    <x-header-pelanggan :judul="$judul" :keterangan="$keterangan" :kembali="route('beranda')" />
+    <x-header-pelanggan :judul="$judul" :keterangan="$keterangan" :kembali="route('beranda')"
+        :lebar="$bagian->count() <= 1 ? 'max-w-xl' : 'max-w-5xl'" />
 @endsection
 
 @section('konten')
@@ -13,7 +14,7 @@
         urlStatus: @js(route('pesanan.status', $token)),
         path: @js(route('pesanan.show', $token, false)),
         selang: 5000
-     })" class="mt-4 pb-10">
+     })" @class(['mt-4 pb-10', 'mx-auto max-w-xl' => $bagian->count() <= 1])>
 
     {{-- [MAGFIRAH · M-08] Wadah yang isinya diganti polling. Alamat halaman tidak berubah. --}}
     <div id="status-pesanan" x-ref="wadah">
