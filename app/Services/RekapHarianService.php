@@ -91,7 +91,7 @@ class RekapHarianService
             ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('p.nomor_transaksi', 'like', "%{$e}%")->orWhere('p.nama_pemesan', 'like', "%{$e}%")))
             ->groupBy('pl.id', 'p.nomor_transaksi', 'p.nama_pemesan', 'p.sumber', 'p.jenis', 'p.diteruskan_pada', 'p.created_at', 'kg.nomor_meja')
             ->selectRaw('pl.id, p.nomor_transaksi, p.nama_pemesan, p.sumber, p.jenis, kg.nomor_meja, COALESCE(p.diteruskan_pada, p.created_at) AS waktu, SUM(ip.subtotal) AS total, MIN(b.metode) AS m1, MAX(b.metode) AS m2')
-            ->orderByRaw('COALESCE(p.diteruskan_pada, p.created_at) DESC');
+            ->orderByRaw('COALESCE(p.diteruskan_pada, p.created_at) DESC')->orderByDesc('pl.id');
     }
 
     private function item(int $lapakId, string $tanggal): Builder
