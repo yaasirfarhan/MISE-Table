@@ -68,7 +68,7 @@
               <td class="c-lapak">
                 <div class="lapak">
                   @if ($l['foto'])
-                    <img src="{{ asset('storage/'.$l['foto']) }}" alt="" loading="lazy">
+                    <img src="{{ $l['foto'] }}" alt="" loading="lazy">
                   @else
                     <i class="thumb"><svg class="ic"><use href="#i-utensils"/></svg></i>
                   @endif

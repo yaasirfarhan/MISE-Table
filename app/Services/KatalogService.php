@@ -6,8 +6,6 @@ use App\Models\Lapak;
 use App\Models\Menu;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 // [MAGFIRAH · Tugas 2 · M-01 & M-03]
 // Sumber tunggal data katalog pelanggan. Aturan "menu bisa dipesan atau tidak"
@@ -86,20 +84,11 @@ class KatalogService
     }
 
     // [MAGFIRAH] Alamat foto menu. Kosong bila menu belum punya foto.
+    // Logikanya disatukan di Menu::alamatFoto() supaya semua halaman
+    // memakai alamat yang sama (asset() mengikuti domain yang sedang dibuka,
+    // jadi tetap benar saat diakses lewat ngrok).
     public function fotoUrl(Menu $menu): ?string
     {
-        $foto = $menu->foto;
-        if (! $foto) {
-            return null;
-        }
-        if (Str::startsWith($foto, ['http://', 'https://', '/'])) {
-            return $foto;
-        }
-
-        if (Str::startsWith($foto, ['img/'])) {
-            return asset($foto);
-        }
-
-        return Storage::disk('public')->url($foto);
+        return $menu->alamatFoto();
     }
 }

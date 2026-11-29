@@ -163,7 +163,7 @@ class LapakController extends Controller implements HasMiddleware
             'nama'     => $l->nama,
             'buka'     => $l->status === 'buka',
             'kategori' => $l->menu->pluck('kategori')->filter()->unique()->take(3)->implode(' & '),
-            'foto'     => $l->menu->pluck('foto')->filter()->first(),
+            'foto'     => $l->menu->first(fn ($m) => $m->foto)?->alamatFoto(),
             'menu'     => $l->menu->where('tersedia', true)->count(),
             'penjual'  => $l->penjual?->name,
             'email'    => $l->penjual?->email,
