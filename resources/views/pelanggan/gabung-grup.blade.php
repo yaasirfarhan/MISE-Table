@@ -19,7 +19,14 @@
 
         {{-- 6 kotak kode seperti Figma M-06. Dibuat JavaScript dari input asli di bawah;
              tanpa JavaScript, input asli tetap bisa dipakai. --}}
-        <div data-kotak-kode class="mt-2 hidden grid-cols-6 gap-2" aria-hidden="true"></div>
+        <div data-kotak-kode class="mt-2 hidden grid-cols-6 gap-2" role="group" aria-label="Kode undangan 6 karakter"></div>
+        <p data-galat-kode class="mt-2 hidden text-[11px] font-semibold text-merah" role="alert">
+            Huruf I, O dan angka 0, 1 tidak dipakai di kode (supaya tidak tertukar). Cek lagi kodenya.
+        </p>
+        <button type="submit" data-tombol-cari
+                class="mt-3 hidden w-full rounded-full bg-navy-900 px-4 py-3 text-sm font-bold text-white disabled:opacity-40" disabled>
+            Cari grup
+        </button>
 
         <div data-input-asli class="mt-1 flex gap-2">
             <input id="kode" name="kode" type="text" value="{{ $kode }}" maxlength="12" autocomplete="off"
@@ -125,6 +132,8 @@
             const form = asli.form;
             const IZIN = /[A-HJ-NP-Z2-9]/;
             const kotak = [];
+            const galat = document.querySelector('[data-galat-kode]');
+            const tombol = document.querySelector('[data-tombol-cari]');
 
             for (let i = 0; i < 6; i++) {
                 const k = document.createElement('input');
@@ -143,12 +152,15 @@
             };
             const sinkron = () => {
                 asli.value = kotak.map((k) => k.value).join('');
+                tombol.disabled = asli.value.length !== 6;
                 if (asli.value.length === 6 && asli.value !== @js($kode ?? '')) form.requestSubmit();
             };
 
             kotak.forEach((k, i) => {
                 k.addEventListener('input', () => {
                     const c = k.value.toUpperCase().slice(-1);
+                    // Karakter yang tidak dipakai di kode (I, O, 0, 1, simbol) ditolak dengan pesan, bukan diam saja.
+                    galat.classList.toggle('hidden', !c || IZIN.test(c));
                     k.value = IZIN.test(c) ? c : '';
                     if (k.value && kotak[i + 1]) kotak[i + 1].focus();
                     sinkron();
@@ -161,6 +173,7 @@
 
             isi(asli.value);
             wadah.classList.replace('hidden', 'grid');
+            tombol.classList.remove('hidden');
             asli.closest('[data-input-asli]').classList.add('hidden');
             if (!asli.value) kotak[0].focus();
         })();
