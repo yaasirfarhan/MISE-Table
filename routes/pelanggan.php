@@ -82,14 +82,13 @@ Route::where(['kode' => '[A-HJ-NP-Z2-9]{6}'])->group(function () {
     Route::get('/grup/{kode}', [GrupController::class, 'keranjang'])->name('grup.keranjang');
     Route::post('/grup/{kode}/item', [GrupController::class, 'tambahItem'])->middleware('throttle:60,1')->name('grup.item.tambah');
     Route::post('/grup/{kode}/item/{item}', [GrupController::class, 'ubahItem'])->whereNumber('item')->middleware('throttle:60,1')->name('grup.item.ubah');
-    Route::post('/grup/{kode}/kunci', [GrupController::class, 'kunci'])->name('grup.kunci');
-    Route::post('/grup/{kode}/buka', [GrupController::class, 'buka'])->name('grup.buka');
     Route::post('/grup/{kode}/checkout', [GrupController::class, 'checkout'])->middleware('throttle:10,1')->name('grup.checkout');
 });
 
 // [DANI · Tugas 3 · M-07] Pembayaran QRIS (solo dan grup), dibuka lewat token pesanan.
 Route::where(['token' => '[A-Za-z0-9]{64}'])->group(function () {
     Route::get('/bayar/{token}', [PembayaranController::class, 'show'])->middleware('throttle:status-pesanan')->name('pembayaran.show');
+    Route::get('/bayar/{token}/hasil', [PembayaranController::class, 'hasil'])->middleware('throttle:status-pesanan')->name('pembayaran.hasil');
     Route::get('/bayar/{token}/status', [PembayaranController::class, 'status'])->middleware('throttle:status-pesanan-polling')->name('pembayaran.status');
     Route::post('/bayar/{token}/cek', [PembayaranController::class, 'cek'])->middleware('throttle:20,1')->name('pembayaran.cek');
     Route::post('/bayar/{token}/talangi/{tagihan}', [PembayaranController::class, 'talangi'])->whereNumber('tagihan')->middleware('throttle:10,1')->name('pembayaran.talangi');

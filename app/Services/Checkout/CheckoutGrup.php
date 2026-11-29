@@ -38,8 +38,10 @@ class CheckoutGrup extends Checkout
                     if (! $pembuat->adalah_pembuat || (int) $pembuat->keranjang_grup_id !== (int) $grup->id) {
                         throw new CheckoutGagal(['Hanya pembuat grup yang bisa checkout.']);
                     }
-                    if ($grup->status !== KeranjangGrup::STATUS_TERKUNCI) {
-                        throw new CheckoutGagal(['Kunci grup dulu sebelum checkout, supaya isi keranjang tidak berubah.']);
+                    // Tidak perlu "kunci grup" dulu: baris grup sudah dikunci (lockForUpdate) di atas,
+                    // jadi anggota yang menambah menu bersamaan harus menunggu checkout selesai.
+                    if (! in_array($grup->status, [KeranjangGrup::STATUS_TERBUKA, KeranjangGrup::STATUS_TERKUNCI], true)) {
+                        throw new CheckoutGagal(['Grup ini sudah checkout atau ditutup.']);
                     }
                     if ($grup->kedaluwarsa_pada?->isPast()) {
                         throw new CheckoutGagal(['Grup sudah lewat 60 menit dan ditutup.']);

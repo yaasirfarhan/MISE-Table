@@ -6,8 +6,8 @@
 
 @section('header')
     @if ($grup)
-        <x-header-pelanggan judul="Grup siap" keterangan="Bagikan kode, tautan, atau QR ke temanmu."
-            :kembali="route('beranda')" />
+        <x-header-pelanggan judul="Bagikan grup" keterangan="Bagikan kode, tautan, atau QR ke temanmu."
+            :kembali="route('grup.keranjang', $grup->kode)" />
     @else
         <x-header-pelanggan judul="Buat keranjang grup"
             keterangan="Pesan bareng teman satu meja. Tiap orang pilih menu dari HP sendiri dan bayar bagiannya masing-masing tanpa ribet kalkulator."
@@ -120,8 +120,6 @@
             </div>
         @elseif (session('status'))
             <div role="status" class="mb-3 rounded-xl bg-green-700 px-3 py-2 text-xs font-semibold text-white">{{ session('status') }}</div>
-        @else
-            <div role="status" class="mb-3 rounded-xl bg-green-50 px-3 py-2 text-xs font-semibold text-green-700">Grup berhasil dibuat.</div>
         @endif
 
         {{-- Kode undangan --}}
@@ -178,8 +176,8 @@
         </p>
 
         <a href="{{ route('grup.keranjang', $grup->kode) }}"
-           class="mt-4 block w-full rounded-xl bg-oranye px-4 py-3 text-center text-sm font-bold text-white">
-            Mulai grup
+           class="mt-4 block w-full rounded-full bg-navy-900 px-4 py-3 text-center text-sm font-bold text-white">
+            ← Kembali ke keranjang grup
         </a>
     </div>
 @endif

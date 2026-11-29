@@ -73,7 +73,6 @@ class GrupPembayaranTest extends TestCase
         $this->tambah($andi, 'Nasi Ayam Goreng', 2)->assertRedirect();
         $this->tambah($nadia, 'Es Teh Manis')->assertRedirect();
         $this->tambah($nadia, 'Bakso Urat')->assertRedirect();
-        $this->sebagai($andi)->post(route('grup.kunci', $grup->kode))->assertSessionHasNoErrors();
         $this->sebagai($andi)->post(route('grup.checkout', $grup->kode))->assertRedirect();
 
         return [Pesanan::where('keranjang_grup_id', $grup->id)->firstOrFail(), $andi, $nadia];
@@ -106,15 +105,14 @@ class GrupPembayaranTest extends TestCase
             ->assertSessionHasErrors('grup');
         $this->assertSame(1, $itemAndi->fresh()->jumlah);
 
-        $this->sebagai($nadia)->post(route('grup.kunci', $grup->kode))->assertSessionHasErrors('grup');
-        $this->sebagai($andi)->post(route('grup.kunci', $grup->kode))->assertSessionHasNoErrors();
-
-        // Terkunci: tidak bisa menambah menu
-        $this->tambah($nadia, 'Es Teh Manis')->assertSessionHasErrors('grup');
-
         $this->sebagai($nadia)->get(route('grup.keranjang', $grup->kode))
             ->assertOk()->assertSee('Nasi Ayam Goreng')->assertSee('Hanya lihat')->assertDontSee('Checkout grup');
-        $this->sebagai($andi)->get(route('grup.keranjang', $grup->kode))->assertSee('Checkout grup');
+        $this->sebagai($andi)->get(route('grup.keranjang', $grup->kode))->assertSee('Checkout grup')->assertDontSee('Kunci grup');
+
+        // Tidak ada langkah kunci: hanya pembuat yang bisa checkout, setelah itu menu tidak bisa diubah.
+        $this->sebagai($nadia)->post(route('grup.checkout', $grup->kode))->assertSessionHasErrors('grup');
+        $this->sebagai($andi)->post(route('grup.checkout', $grup->kode))->assertRedirect();
+        $this->tambah($nadia, 'Es Teh Manis')->assertSessionHasErrors('grup');
     }
 
     public function test_stok_grup_tidak_boleh_melebihi_stok_menu(): void
@@ -145,10 +143,9 @@ class GrupPembayaranTest extends TestCase
             ->assertRedirect(route('pembayaran.show', $p->token_akses));
     }
 
-    public function test_checkout_ditolak_bila_belum_dikunci(): void
+    public function test_checkout_ditolak_bila_keranjang_kosong(): void
     {
         [$grup, $andi] = $this->grup();
-        $this->tambah($andi, 'Nasi Ayam Goreng');
 
         $this->sebagai($andi)->post(route('grup.checkout', $grup->kode))->assertSessionHasErrors('grup');
         $this->assertSame(0, Pesanan::count());
@@ -216,7 +213,39 @@ class GrupPembayaranTest extends TestCase
         $this->webhook($p->pembayaran()->first())->assertOk();
 
         $this->assertSame('diteruskan', $p->fresh()->status);
-        $this->get(route('pembayaran.show', $p->token_akses))->assertRedirect(route('pesanan.show', $p->token_akses));
+        $this->get(route('pembayaran.show', $p->token_akses))->assertRedirect(route('pembayaran.hasil', $p->token_akses));
+        $this->get(route('pembayaran.hasil', $p->token_akses))->assertOk()
+            ->assertSee('Pembayaran berhasil')->assertSee('Lihat status pesanan');
+        $this->get(route('pesanan.show', $p->token_akses))->assertOk();
+    }
+
+    public function test_cek_status_menampilkan_halaman_hasil(): void
+    {
+        [$p, $andi, $nadia] = $this->checkoutGrup();
+        $this->bukaQr($p, $nadia);
+        $t = $p->pembayaran()->where('anggota_grup_id', $nadia->id)->first();
+
+        // Belum dibayar di Midtrans
+        Http::fake(['*/status' => Http::response(['transaction_status' => 'pending'])]);
+        $this->sebagai($nadia)->post(route('pembayaran.cek', $p->token_akses))
+            ->assertRedirect(route('pembayaran.hasil', $p->token_akses));
+        $this->sebagai($nadia)->get(route('pembayaran.hasil', $p->token_akses))
+            ->assertOk()->assertSee('Pembayaran belum masuk')->assertSee('Kembali ke QR');
+
+        // Sudah dibayar: bagian Nadia lunas, Andi belum → menunggu anggota lain
+        $this->webhook($t)->assertOk();
+        $this->sebagai($nadia)->get(route('pembayaran.hasil', $p->token_akses))
+            ->assertOk()->assertSee('Bagianmu sudah lunas')->assertSee('1 dari 2 lunas');
+    }
+
+    public function test_waktu_tersisa_ditampilkan_dalam_menit_dan_detik_bulat(): void
+    {
+        [$p, , $nadia] = $this->checkoutGrup();
+        $html = $this->sebagai($nadia)->get(route('pembayaran.show', $p->token_akses))->getContent();
+
+        $this->assertMatchesRegularExpression('/data-sisa="\d+"/', $html);
+        $this->assertMatchesRegularExpression('/>\d{2}:\d{2}</', $html);
+        $this->assertStringNotContainsString('Midtrans Sandbox', $html);
     }
 
     // ===== Batas bayar =====

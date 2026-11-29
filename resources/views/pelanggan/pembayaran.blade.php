@@ -7,7 +7,7 @@
 @php
     $rp = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.');
     $grup = $pesanan->keranjangGrup;
-    $sisaDetik = $batas ? max(0, now()->diffInSeconds($batas, false)) : 0;
+    $sisaDetik = $batas ? (int) max(0, floor(now()->diffInSeconds($batas, false))) : 0; // detik bulat (Carbon 3 mengembalikan desimal)
     $judul = $grup ? 'Bayar bagianmu' : 'Pembayaran';
     $talangan = $tagihan && $saya && $tagihan->anggota_grup_id && (int) $tagihan->anggota_grup_id !== (int) $saya->id;
     $inisial = fn ($nama) => mb_strtoupper(collect(preg_split('/\s+/', trim((string) $nama)))->take(2)->map(fn ($k) => mb_substr($k, 0, 1))->implode(''));
@@ -134,9 +134,8 @@
         {{-- ===== Kanan: QRIS ===== --}}
         <div>
             <section class="rounded-2xl bg-white p-5 text-center ring-1 ring-garis">
-                <div class="flex items-center justify-between">
-                    <span class="rounded-full bg-navy-900 px-3 py-1 text-[11px] font-bold text-white">QRIS STANDAR NASIONAL</span>
-                    <span class="rounded-full bg-latar-2 px-3 py-1 text-[11px] text-teks-sekunder">🛡 Midtrans Sandbox</span>
+                <div class="flex items-center">
+                    <span class="rounded-full bg-navy-900 px-3 py-1 text-[11px] font-bold text-white">QRIS</span>
                 </div>
 
                 @if ($tagihan?->status === 'lunas')
@@ -158,6 +157,9 @@
 
                 <form method="POST" action="{{ route('pembayaran.cek', $token) }}" class="mt-4">
                     @csrf
+                    @if ($talangan)
+                        <input type="hidden" name="tagihan" value="{{ $tagihan->id }}">
+                    @endif
                     <button class="h-12 w-full rounded-full bg-latar-2 text-sm font-bold ring-1 ring-garis hover:bg-isian">⟳ Cek status pembayaran</button>
                 </form>
             </section>
@@ -193,7 +195,7 @@
                 const r = await fetch(@js(route('pembayaran.status', $token)), { cache: 'no-store' });
                 if (!r.ok) return;
                 const d = await r.json();
-                if (d.selesai) { location.href = d.tujuan; return; }
+                if (d.selesai) { location.href = @js(route('pembayaran.hasil', $token)); return; }
                 const sidik = JSON.stringify(d.tagihan);
                 if (terakhir !== null && sidik !== terakhir) location.reload(); // ada anggota yang baru lunas
                 terakhir = sidik;

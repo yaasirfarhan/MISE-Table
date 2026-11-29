@@ -64,7 +64,9 @@ class GrupController extends Controller
         );
         $kode = $anggota->grup->kode;
 
-        return redirect()->route('grup.undangan', $kode)
+        // Langsung ke keranjang grup (M-05). Kode, tautan, dan QR tetap bisa dibuka lewat "Bagikan link / QR".
+        return redirect()->route('grup.keranjang', $kode)
+            ->with('status', 'Grup berhasil dibuat. Bagikan kode ' . $kode . ' ke temanmu.')
             ->withCookie($this->cookieAnggota($request, $kode, $anggota));
     }
 
@@ -125,7 +127,7 @@ class GrupController extends Controller
             'subtotal'  => $subtotal,
             'total'     => $subtotal->sum(),
             'jumlahItem' => (int) $item->flatten()->sum('jumlah'),
-            'terbuka'   => $grup->status === KeranjangGrup::STATUS_TERBUKA && ! $grup->kedaluwarsa_pada->isPast(),
+            'terbuka'   => in_array($grup->status, [KeranjangGrup::STATUS_TERBUKA, KeranjangGrup::STATUS_TERKUNCI], true) && ! $grup->kedaluwarsa_pada->isPast(),
             'tertutup'  => in_array($grup->status, [KeranjangGrup::STATUS_BATAL], true) || $grup->kedaluwarsa_pada->isPast(),
             'talangan'  => $splitBill->talanganTersedia($grup),
             'katalog'   => $katalog->lapakDenganMenu($grup->kantin_id),
@@ -166,16 +168,6 @@ class GrupController extends Controller
         return redirect()->route('grup.keranjang', $kode);
     }
 
-    public function kunci(Request $request, string $kode, KeranjangGrupService $keranjang): RedirectResponse
-    {
-        return $this->aksiPembuat($request, $kode, fn ($saya) => $keranjang->kunci($saya), 'Grup dikunci. Anggota tidak bisa mengubah menu lagi.');
-    }
-
-    public function buka(Request $request, string $kode, KeranjangGrupService $keranjang): RedirectResponse
-    {
-        return $this->aksiPembuat($request, $kode, fn ($saya) => $keranjang->buka($saya), 'Kunci dibuka. Anggota bisa mengubah menu lagi.');
-    }
-
     // Checkout grup: CheckoutGrup membuat pesanan + satu tagihan QRIS per anggota, lalu ke M-07.
     public function checkout(Request $request, string $kode, CheckoutGrup $checkout): RedirectResponse
     {
@@ -188,19 +180,6 @@ class GrupController extends Controller
         }
 
         return redirect()->route('pembayaran.show', $pesanan->token_akses);
-    }
-
-    private function aksiPembuat(Request $request, string $kode, \Closure $aksi, string $pesan): RedirectResponse
-    {
-        [, $saya] = $this->grupDanSaya($request, $kode);
-
-        try {
-            $aksi($saya);
-        } catch (DomainException $e) {
-            return back()->withErrors(['grup' => $e->getMessage()]);
-        }
-
-        return redirect()->route('grup.keranjang', $kode)->with('status', $pesan);
     }
 
     /** @return array{0: KeranjangGrup, 1: AnggotaGrup} */

@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 
 // Data contoh untuk semua anggota. Semua akun memakai kata sandi: password
@@ -85,8 +84,6 @@ class DatabaseSeeder extends Seeder
                     'lapak_id' => $lapakId,
                     'nama' => $nama,
                     'deskripsi' => $deskripsi,
-                    // Foto contoh dari `php artisan menu:foto-contoh` (public/img/menu), bila sudah diunduh.
-                    'foto' => is_file(public_path('img/menu/' . Str::slug($nama) . '.jpg')) ? 'img/menu/' . Str::slug($nama) . '.jpg' : null,
                     'kategori' => $kategori,
                     'harga' => $harga,
                     'stok' => $stok,
@@ -97,5 +94,9 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // Foto menu contoh (public/img/menu) dari FotoMenuSeeder milik Magfirah, supaya
+        // migrate:fresh --seed langsung menghasilkan beranda lengkap dengan foto.
+        $this->call(FotoMenuSeeder::class);
     }
 }

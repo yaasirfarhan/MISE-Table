@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * [DANI · Tugas 3 · M-05] Isi keranjang grup (PRD 8.3).
  * - Anggota hanya mengubah item MILIKNYA, dan hanya saat grup terbuka.
- * - Hanya pembuat yang boleh mengunci / membuka kembali sebelum checkout.
+ * - Tidak ada langkah "kunci grup": isi keranjang dibekukan saat pembuat menekan checkout
+ *   (CheckoutGrup mengunci baris grup di database lalu mengubah statusnya menjadi checkout).
  * Semua aturan dicek di server; tombol yang disembunyikan di tampilan hanya kenyamanan.
  */
 class KeranjangGrupService
@@ -82,16 +83,6 @@ class KeranjangGrupService
         });
     }
 
-    public function kunci(AnggotaGrup $saya): void
-    {
-        $this->ubahStatus($saya, KeranjangGrup::STATUS_TERBUKA, KeranjangGrup::STATUS_TERKUNCI);
-    }
-
-    public function buka(AnggotaGrup $saya): void
-    {
-        $this->ubahStatus($saya, KeranjangGrup::STATUS_TERKUNCI, KeranjangGrup::STATUS_TERBUKA);
-    }
-
     // Grup yang tidak checkout dalam 60 menit dibatalkan (PRD 8.3). Dipanggil CekBatasBayar.
     public function tutupYangKedaluwarsa(): int
     {
@@ -101,28 +92,6 @@ class KeranjangGrupService
             ->update(['status' => KeranjangGrup::STATUS_BATAL]);
     }
 
-    private function ubahStatus(AnggotaGrup $saya, string $dari, string $ke): void
-    {
-        DB::transaction(function () use ($saya, $dari, $ke) {
-            $grup = KeranjangGrup::lockForUpdate()->findOrFail($saya->keranjang_grup_id);
-
-            if (! $saya->adalah_pembuat) {
-                throw new DomainException('Hanya pembuat grup yang bisa mengunci atau membuka grup.');
-            }
-            if ($grup->kedaluwarsa_pada?->isPast()) {
-                throw new DomainException('Grup sudah lewat 60 menit dan ditutup.');
-            }
-            if ($grup->status !== $dari) {
-                throw new DomainException('Status grup sudah berubah. Muat ulang halaman.');
-            }
-            if ($ke === KeranjangGrup::STATUS_TERKUNCI && ! $grup->item()->exists()) {
-                throw new DomainException('Keranjang grup masih kosong.');
-            }
-
-            $grup->update(['status' => $ke]);
-        });
-    }
-
     private function grupTerbuka(AnggotaGrup $saya): KeranjangGrup
     {
         $grup = KeranjangGrup::lockForUpdate()->findOrFail($saya->keranjang_grup_id);
@@ -130,9 +99,10 @@ class KeranjangGrupService
         if ($saya->dibatalkan_pada) {
             throw new DomainException('Kamu sudah keluar dari grup ini.');
         }
-        if ($grup->status !== KeranjangGrup::STATUS_TERBUKA || $grup->kedaluwarsa_pada?->isPast()) {
-            throw new DomainException($grup->status === KeranjangGrup::STATUS_TERKUNCI
-                ? 'Grup sedang dikunci pembuat. Minta pembuat membuka kunci untuk mengubah menu.'
+        $bisaDiubah = in_array($grup->status, [KeranjangGrup::STATUS_TERBUKA, KeranjangGrup::STATUS_TERKUNCI], true);
+        if (! $bisaDiubah || $grup->kedaluwarsa_pada?->isPast()) {
+            throw new DomainException($grup->status === KeranjangGrup::STATUS_CHECKOUT
+                ? 'Pembuat grup sudah checkout. Menu tidak bisa diubah lagi.'
                 : 'Grup sudah ditutup.');
         }
 

@@ -41,7 +41,7 @@ class PembayaranController extends Controller
         $pesanan->refresh();
 
         if ($pesanan->status !== Pesanan::STATUS_MENUNGGU_BAYAR) {
-            return redirect()->route('pesanan.show', $token);
+            return redirect()->route('pembayaran.hasil', $token);
         }
 
         $saya = $this->anggotaSaya($request, $pesanan);
@@ -109,12 +109,29 @@ class PembayaranController extends Controller
             return back()->withErrors(['bayar' => 'Belum bisa menghubungi Midtrans. ' . $e->getMessage()]);
         }
 
-        $pesanan->refresh();
-        if ($pesanan->status !== Pesanan::STATUS_MENUNGGU_BAYAR) {
-            return redirect()->route('pesanan.show', $token);
-        }
+        // Hasil pengecekan selalu ditampilkan di halaman tersendiri (lunas / belum / dibatalkan).
+        return redirect()->route('pembayaran.hasil', array_filter([$token, 'tagihan' => request()->integer('tagihan') ?: null]));
+    }
 
-        return back()->with('info', 'Status diperbarui. Kalau sudah membayar tapi belum lunas, tunggu beberapa detik lalu cek lagi.');
+    // Halaman hasil setelah "Cek status pembayaran" (atau saat pesanan sudah diputuskan).
+    public function hasil(Request $request, string $token)
+    {
+        $pesanan = $this->pesanan($token);
+        $this->penyelesaian->selesaikan($pesanan);
+        $pesanan->refresh();
+
+        $saya = $this->anggotaSaya($request, $pesanan);
+        $tagihan = $this->tagihanYangDibayar($request, $pesanan, $saya);
+        $semua = $pesanan->pembayaran()->with(['anggota', 'pembayar'])->orderBy('id')->get();
+
+        $keadaan = match (true) {
+            $pesanan->status === Pesanan::STATUS_DITERUSKAN => 'berhasil',
+            $pesanan->status === Pesanan::STATUS_BATAL => 'batal',
+            $tagihan?->status === Pembayaran::STATUS_LUNAS => 'menunggu_lain',
+            default => 'belum',
+        };
+
+        return view('pelanggan.pembayaran-hasil', compact('pesanan', 'token', 'saya', 'tagihan', 'semua', 'keadaan'));
     }
 
     // Talangan: pembuat grup mengambil alih pembayaran tagihan anggota lain (QR-nya tampil di perangkat pembuat).

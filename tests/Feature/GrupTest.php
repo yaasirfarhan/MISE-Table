@@ -101,7 +101,7 @@ class GrupTest extends TestCase
         $r = $this->post(route('grup.simpan'), $this->data(['nama' => 'Dani', 'email' => 'dani@mise.test']));
 
         $grup = KeranjangGrup::query()->firstOrFail();
-        $r->assertRedirect(route('grup.undangan', $grup->kode));
+        $r->assertRedirect(route('grup.keranjang', $grup->kode)); // langsung ke keranjang grup
 
         $this->assertMatchesRegularExpression('/^[A-HJ-NP-Z2-9]{6}$/', $grup->kode);
         $this->assertSame('terbuka', $grup->status);
