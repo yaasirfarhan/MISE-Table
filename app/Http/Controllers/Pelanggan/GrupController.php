@@ -28,17 +28,29 @@ use Symfony\Component\HttpFoundation\Cookie;
 // Pelanggan tidak login: anggota dikenali lewat token di cookie perangkat (PRD 8.3 dan 10.1).
 class GrupController extends Controller
 {
+    private const SESI_KODE_DRAF = 'grup_kode_draf';
+
     public function __construct(private readonly GrupService $grup)
     {
     }
 
     // ===== M-02 Buat grup =====
 
-    public function formBuat()
+    // Figma M-02 menampilkan kode grup SEBELUM grup dibuat. Kode draf disimpan di session supaya
+    // tetap sama saat halaman dimuat ulang, lalu dipakai saat tombol "Mulai keranjang grup" ditekan.
+    public function formBuat(Request $request)
     {
+        $kode = $request->session()->get(self::SESI_KODE_DRAF);
+        if (! $kode || KeranjangGrup::query()->where('kode', $kode)->exists()) {
+            $kode = $this->grup->kodeUnik();
+            $request->session()->put(self::SESI_KODE_DRAF, $kode);
+        }
+
         return view('pelanggan.buat-grup', [
             'kantin' => Kantin::query()->firstOrFail(),
             'grup' => null,
+            'kodeDraf' => $kode,
+            'tautan' => route('grup.gabung.kode', $kode),
         ]);
     }
 
@@ -48,6 +60,7 @@ class GrupController extends Controller
             trim($request->validated('nama')),
             trim($request->validated('email')),
             $request->boolean('talangan'),
+            $request->session()->pull(self::SESI_KODE_DRAF),
         );
         $kode = $anggota->grup->kode;
 

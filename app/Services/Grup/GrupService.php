@@ -38,14 +38,20 @@ class GrupService
 
     // M-02: buat grup. Pembuat otomatis menjadi anggota pertama.
     // Talangan aktif hanya jika kantin mengizinkan DAN pembuat memilihnya (PRD 8.5).
-    public function buat(string $nama, string $email, bool $talangan): AnggotaGrup
+    // $kodeDraf: kode yang sudah ditampilkan di formulir M-02 (sesuai Figma, kode terlihat sebelum
+    // grup dibuat). Dipakai bila formatnya benar dan belum dipakai grup lain; selain itu dibuat baru.
+    public function buat(string $nama, string $email, bool $talangan, ?string $kodeDraf = null): AnggotaGrup
     {
         $kantin = Kantin::query()->firstOrFail();
 
-        return DB::transaction(function () use ($kantin, $nama, $email, $talangan) {
+        return DB::transaction(function () use ($kantin, $nama, $email, $talangan, $kodeDraf) {
+            $kode = $kodeDraf && self::kodeValid($kodeDraf)
+                && ! KeranjangGrup::query()->where('kode', $kodeDraf)->lockForUpdate()->exists()
+                ? $kodeDraf : $this->kodeUnik();
+
             $grup = KeranjangGrup::create([
                 'kantin_id'        => $kantin->id,
-                'kode'             => $this->kodeUnik(),
+                'kode'             => $kode,
                 'status'           => KeranjangGrup::STATUS_TERBUKA,
                 'izinkan_talangan' => $talangan && $kantin->izinkan_talangan,
                 'kedaluwarsa_pada' => now()->addMinutes(KeranjangGrup::MASA_BERLAKU_MENIT),
@@ -140,7 +146,7 @@ class GrupService
     }
 
     // Kode unik di tabel keranjang_grup. KodeGenerator::kode() tidak memeriksa tabel ini.
-    private function kodeUnik(): string
+    public function kodeUnik(): string
     {
         do {
             $kode = KodeGenerator::kode(6);

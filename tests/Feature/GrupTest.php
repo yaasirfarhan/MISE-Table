@@ -69,7 +69,21 @@ class GrupTest extends TestCase
         $this->get(route('grup.buat'))
             ->assertOk()
             ->assertSee('data-keadaan="form"', false)
-            ->assertSee('Izinkan talangan');
+            ->assertSee('Izinkan talangi pesanan'); // label mengikuti Figma M-02
+    }
+
+    // Figma M-02: kode terlihat sebelum grup dibuat, dan grup yang dibuat memakai kode itu.
+    public function test_kode_di_formulir_sama_dengan_kode_grup_yang_dibuat(): void
+    {
+        $kode = $this->get(route('grup.buat'))->viewData('kodeDraf');
+        $this->assertMatchesRegularExpression('/^[A-HJ-NP-Z2-9]{6}$/', $kode);
+        $this->assertSame($kode, $this->get(route('grup.buat'))->viewData('kodeDraf')); // tetap sama saat dimuat ulang
+
+        $this->post(route('grup.simpan'), ['nama' => 'Andi', 'email' => 'andi@uji.test'])->assertRedirect();
+        $this->assertSame($kode, \App\Models\KeranjangGrup::latest('id')->value('kode'));
+
+        // Setelah dipakai, formulir berikutnya mendapat kode baru.
+        $this->assertNotSame($kode, $this->get(route('grup.buat'))->viewData('kodeDraf'));
     }
 
     public function test_form_buat_grup_menjelaskan_talangan_tidak_tersedia_bila_kantin_tidak_mengizinkan(): void
