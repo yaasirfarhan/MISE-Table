@@ -4,6 +4,8 @@
 
 @push('gaya')
   <link rel="stylesheet" href="{{ asset('css/penjual-rekap.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/animasi.css') }}">
+  <script defer src="{{ asset('js/animasi.js') }}"></script>
 @endpush
 
 @section('konten')
