@@ -134,6 +134,10 @@ class StrukDanRekapTest extends TestCase
             ->assertSee('id="tombol-suara"', false)
             ->assertSee('data-bagian="' . $bagian->id . '"', false)
             ->assertSee(route('penjual.struk', $bagian->id), false);
+
+        // Keamanan: kode ambil tidak tampil di layar penjual, juga saat pesanan sudah siap.
+        $bagian->update(['status' => 'siap']);
+        $this->get(route('penjual.pesanan.index'))->assertOk()->assertDontSee($bagian->kode_ambil)->assertSee('Pindai QR Pelanggan');
     }
 
     public function test_ganti_kata_sandi(): void

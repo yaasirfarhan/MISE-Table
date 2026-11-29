@@ -93,10 +93,12 @@
             </button>
         </form>
     @else
-        <div class="rounded-xl bg-navy-900 p-3 text-center">
-            <p class="text-[11px] font-bold uppercase leading-[14px] tracking-[0.05em] text-biru-muda opacity-90">Kode pengambilan</p>
-            <p class="font-mono text-[28px] font-extrabold leading-[44px] tracking-[0.2em] text-biru-muda">{{ $bagian->kode_ambil }}</p>
-        </div>
+        {{-- Kode ambil sengaja TIDAK ditampilkan di sini (keamanan): kode hanya dimiliki pelanggan.
+             Kalau terlihat di layar penjual, orang lain yang melihat layar bisa mengambil pesanan.
+             Penjual mencocokkan lewat P-02 Pindai QR / ketik kode yang ditunjukkan pelanggan. --}}
+        <p class="rounded-xl bg-latar-2 px-3 py-2.5 text-center text-xs font-semibold text-teks-sekunder">
+            Siap diambil. Minta pelanggan menunjukkan QR atau kode ambilnya.
+        </p>
         <a href="{{ route('penjual.pindai.index') }}"
            class="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-oranye text-sm font-bold tracking-[0.01em] text-latar shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
             <svg class="size-[17px]" {!! $ikon !!}><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
