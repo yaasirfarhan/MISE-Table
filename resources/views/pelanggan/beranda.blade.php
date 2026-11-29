@@ -85,7 +85,7 @@
                 @include('pelanggan.partials.kartu-favorit', ['menu' => $menu])
             @empty
                 <p class="rounded-2xl bg-white p-4 text-xs text-teks-sekunder ring-1 ring-garis md:col-span-2">
-                    Belum ada menu dengan minimal {{ \App\Services\RatingService::MINIMAL_RATING }} rating.
+                    Belum ada menu yang dirating. Beri rating setelah pesananmu selesai.
                 </p>
             @endforelse
         </div>

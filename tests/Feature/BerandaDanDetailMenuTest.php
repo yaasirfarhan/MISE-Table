@@ -130,7 +130,7 @@ class BerandaDanDetailMenuTest extends TestCase
         $this->get(route('beranda'))
             ->assertOk()
             ->assertSee('Belum ada penjualan')
-            ->assertSee('Belum ada menu dengan minimal 10 rating');
+            ->assertSee('Belum ada menu yang dirating');
     }
 
     // ---------- RatingService ----------
@@ -160,16 +160,17 @@ class BerandaDanDetailMenuTest extends TestCase
         $this->assertEquals(5, $hasil->first()->terjual);
     }
 
-    public function test_rating_terbaik_butuh_minimal_sepuluh_rating(): void
+    public function test_rating_terbaik_urut_rata_rata_lalu_jumlah_rating(): void
     {
         DB::table('menu')->update(['rating_rata' => 0, 'jumlah_rating' => 0]);
         $this->menu('Es Teh Manis')->forceFill(['rating_rata' => 4.8, 'jumlah_rating' => 25])->save();
-        $this->menu('Es Jeruk')->forceFill(['rating_rata' => 4.5, 'jumlah_rating' => 12])->save();
-        $this->menu('Kopi Susu')->forceFill(['rating_rata' => 4.9, 'jumlah_rating' => 5])->save();   // kurang dari 10
+        $this->menu('Es Jeruk')->forceFill(['rating_rata' => 4.8, 'jumlah_rating' => 3])->save();
+        $this->menu('Kopi Susu')->forceFill(['rating_rata' => 5.0, 'jumlah_rating' => 1])->save();   // satu rating cukup
 
         $hasil = app(RatingService::class)->ratingTerbaik((int) DB::table('kantin')->value('id'));
 
-        $this->assertSame(['Es Teh Manis', 'Es Jeruk'], $hasil->pluck('nama')->all());
+        // Menu yang belum pernah dirating tidak ikut.
+        $this->assertSame(['Kopi Susu', 'Es Teh Manis', 'Es Jeruk'], $hasil->pluck('nama')->all());
     }
 
     // ---------- Tambah ke keranjang ----------

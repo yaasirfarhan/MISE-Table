@@ -10,8 +10,10 @@ use Illuminate\Support\Facades\DB;
 // [MAGFIRAH · Tugas 2 · M-01 & M-09] Rating menu dan daftar favorit beranda (PRD 8.12).
 class RatingService
 {
-    // [MAGFIRAH] Syarat menu masuk "Rating terbaik": minimal 10 rating.
-    public const MINIMAL_RATING = 10;
+    // [MAGFIRAH] Syarat menu masuk "Rating terbaik". Awalnya 10, diturunkan ke 1
+    // karena kantin kampus kecil: dengan 10, daftar ini hampir selalu kosong.
+    // Menu dengan rata-rata sama diurutkan dari yang paling banyak dirating.
+    public const MINIMAL_RATING = 1;
 
     // [MAGFIRAH] "Paling laris" dihitung dari penjualan 7 hari terakhir.
     public const HARI_PALING_LARIS = 7;
@@ -71,7 +73,7 @@ class RatingService
             ->get();
     }
 
-    // [MAGFIRAH · M-01] Menu dengan rata-rata rating tertinggi (minimal 10 rating).
+    // [MAGFIRAH · M-01] Menu dengan rata-rata rating tertinggi (minimal MINIMAL_RATING rating).
     public function ratingTerbaik(int $kantinId, int $batas = 4): Collection
     {
         return Menu::query()
