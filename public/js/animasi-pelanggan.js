@@ -144,3 +144,57 @@ window.MiseAnimasi = (function () {
 
   return { terbangKeKeranjang: terbangKeKeranjang, gulirAngka: gulirAngka };
 })();
+
+// ---------- Banner animasi beranda: memutar 3 adegan seperti video pendek ----------
+(function () {
+  'use strict';
+  var hero = document.querySelector('[data-hero]');
+  if (!hero) return;
+  var tombol = hero.querySelectorAll('.hero-progres button');
+  var durasi = 4200, ke = 1, waktu = null;
+  hero.style.setProperty('--durasi', durasi + 'ms');
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    tombol.forEach(function (t) { t.classList.add('lewat'); });
+    return;
+  }
+
+  // Ganti adegan: animasi CSS di dalam adegan diputar ulang dengan cara
+  // melepas lalu memasang kembali elemennya (reflow).
+  function tampilkan(n) {
+    ke = n;
+    hero.dataset.adegan = String(n);
+    var adegan = hero.querySelector('.adegan-' + n);
+    adegan.querySelectorAll('*').forEach(function (el) { el.style.animation = 'none'; });
+    void adegan.offsetWidth;
+    adegan.querySelectorAll('*').forEach(function (el) { el.style.animation = ''; });
+
+    tombol.forEach(function (t, i) {
+      t.classList.toggle('lewat', i + 1 < n);
+      t.classList.remove('aktif');
+      t.setAttribute('aria-selected', i + 1 === n ? 'true' : 'false');
+    });
+    var aktif = tombol[n - 1];
+    void aktif.offsetWidth;
+    aktif.classList.add('aktif');
+    jadwal();
+  }
+
+  function jadwal() {
+    clearTimeout(waktu);
+    waktu = setTimeout(function () { tampilkan(ke % 3 + 1); }, durasi);
+  }
+
+  tombol.forEach(function (t) {
+    t.addEventListener('click', function () { tampilkan(parseInt(t.dataset.ke, 10)); });
+  });
+
+  // Berhenti sebentar saat disentuh/disorot, dan saat tab tidak terlihat.
+  function jeda() { hero.classList.add('jeda'); clearTimeout(waktu); }
+  function lanjut() { if (!hero.classList.contains('jeda')) return; hero.classList.remove('jeda'); tampilkan(ke); }
+  hero.addEventListener('mouseenter', jeda);
+  hero.addEventListener('mouseleave', lanjut);
+  document.addEventListener('visibilitychange', function () { document.hidden ? jeda() : lanjut(); });
+
+  tampilkan(1);
+})();

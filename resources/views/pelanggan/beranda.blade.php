@@ -32,6 +32,9 @@
         </a>
     </template>
 
+    {{-- Banner animasi: ringkasan cara kerja aplikasi --}}
+    @include('pelanggan.partials.hero-animasi')
+
     {{-- [MAGFIRAH · M-01] Buat / gabung grup --}}
     <div class="mt-4 grid grid-cols-2 gap-3">
         <a href="{{ $urlBuat }}" class="flex flex-col items-start gap-3 rounded-2xl bg-navy-900 p-4 text-teks-di-gelap sm:flex-row sm:items-center">

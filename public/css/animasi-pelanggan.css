@@ -84,3 +84,129 @@
   .siap-muncul { opacity: 1 }
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
+
+/* =====================================================================
+   Banner animasi beranda (partials/hero-animasi). Tiga adegan bergantian;
+   .hero[data-adegan="n"] menentukan adegan yang tampil, animasinya diputar
+   ulang setiap kali adegan berganti (diatur animasi-pelanggan.js).
+   ===================================================================== */
+.hero {
+  --navy: #111a2e; --oranye: #f26a2e; --kuning: #fbbf24; --hijau: #22c55e;
+  margin-top: 16px; position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: 1fr; gap: 4px;
+  border-radius: 24px; padding: 20px 20px 18px; color: #fff;
+  background: radial-gradient(120% 140% at 100% 0%, #2b3a63 0%, #172241 45%, #0d1426 100%);
+  box-shadow: 0 18px 40px -24px rgba(13,20,38,.8);
+}
+.hero::before, .hero::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; filter: blur(8px);
+}
+.hero::before { width: 220px; height: 220px; left: -80px; bottom: -120px; background: radial-gradient(circle, rgba(242,106,46,.35), transparent 65%); animation: pl-geser 10s ease-in-out infinite }
+.hero::after  { width: 160px; height: 160px; right: 30%; top: -90px; background: radial-gradient(circle, rgba(96,165,250,.25), transparent 65%); animation: pl-geser 12s ease-in-out infinite reverse }
+@media (min-width: 640px) { .hero { grid-template-columns: 1.05fr 1fr; padding: 26px 28px; gap: 16px; align-items: center } }
+
+.hero-label { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #aab4cf }
+.hero-logo { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--oranye); color: #fff; font-size: 12px; letter-spacing: 0; animation: hero-logo 3.5s ease-in-out infinite }
+@keyframes hero-logo { 0%, 80%, 100% { transform: none } 85% { transform: rotate(-12deg) scale(1.1) } 90% { transform: rotate(10deg) scale(1.1) } }
+
+.hero-judul { position: relative; min-height: 92px; margin-top: 12px }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1); pointer-events: none }
+.hero[data-adegan="1"] .hero-slide[data-ke="1"],
+.hero[data-adegan="2"] .hero-slide[data-ke="2"],
+.hero[data-adegan="3"] .hero-slide[data-ke="3"] { opacity: 1; transform: none; transition-delay: .15s }
+.hero-slide h2 { font-size: 1.35rem; line-height: 1.2; font-weight: 800; letter-spacing: -.01em }
+.hero-slide h2 em { font-style: normal; background: linear-gradient(90deg, #ff9a5c, var(--oranye)); -webkit-background-clip: text; background-clip: text; color: transparent }
+.hero-slide p { margin-top: 6px; font-size: .82rem; line-height: 1.45; color: #c3cbe0; max-width: 34ch }
+@media (min-width: 640px) { .hero-slide h2 { font-size: 1.6rem } .hero-judul { min-height: 104px } }
+
+.hero-progres { display: flex; gap: 6px; margin-top: 10px }
+.hero-progres button { flex: 1; max-width: 70px; height: 14px; padding: 5px 0; border: 0; background: none; cursor: pointer }
+.hero-progres button i { display: block; height: 4px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; position: relative }
+.hero-progres button i::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left }
+.hero-progres button.lewat i::after { transform: scaleX(1) }
+.hero-progres button.aktif i::after { animation: hero-isi var(--durasi, 4.2s) linear forwards }
+.hero.jeda .hero-progres button.aktif i::after { animation-play-state: paused }
+@keyframes hero-isi { to { transform: scaleX(1) } }
+.hero-progres button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px }
+
+/* Panggung */
+.hero-panggung { position: relative; height: 178px }
+@media (min-width: 640px) { .hero-panggung { height: 200px } }
+.adegan { position: absolute; inset: 0; opacity: 0; transform: scale(.94); transition: opacity .4s ease, transform .5s cubic-bezier(.2,.8,.2,1) }
+.hero[data-adegan="1"] .adegan-1, .hero[data-adegan="2"] .adegan-2, .hero[data-adegan="3"] .adegan-3 { opacity: 1; transform: none }
+/* Animasi di adegan yang tidak tampil dihentikan, lalu diputar dari awal saat tampil */
+.adegan * { animation-play-state: paused !important }
+.hero[data-adegan="1"] .adegan-1 *, .hero[data-adegan="2"] .adegan-2 *, .hero[data-adegan="3"] .adegan-3 * { animation-play-state: running !important }
+.hero.jeda .adegan * { animation-play-state: paused !important }
+
+/* --- Adegan 1: HP --- */
+.hp { position: absolute; left: 50%; top: 4px; width: 128px; height: 170px; margin-left: -64px; border-radius: 22px; background: #f7f5f1; border: 4px solid #2c3858; box-shadow: 0 16px 30px -12px rgba(0,0,0,.6); overflow: hidden; animation: hero-hp .7s cubic-bezier(.2,.9,.3,1.2) both }
+@keyframes hero-hp { from { transform: translateY(40px) rotate(-8deg); opacity: 0 } to { transform: none; opacity: 1 } }
+.hp-atas { height: 26px; background: var(--navy) }
+.hp-baris { display: flex; align-items: center; gap: 6px; margin: 7px 7px 0; padding: 5px; border-radius: 9px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); animation: hero-masuk .5s cubic-bezier(.2,.8,.2,1) both }
+.hp-baris.b1 { animation-delay: .35s } .hp-baris.b2 { animation-delay: .5s } .hp-baris.b3 { animation-delay: .65s }
+@keyframes hero-masuk { from { transform: translateX(40px); opacity: 0 } to { transform: none; opacity: 1 } }
+.hp-baris .f { width: 22px; height: 22px; border-radius: 6px; flex: none }
+.f.o { background: linear-gradient(135deg, #f59e0b, #ea580c) } .f.k { background: linear-gradient(135deg, #a3e635, #16a34a) } .f.h { background: linear-gradient(135deg, #f472b6, #e11d48) }
+.hp-baris span { flex: 1; display: grid; gap: 3px }
+.hp-baris b, .hp-baris s { display: block; height: 4px; border-radius: 9px; background: #d9d4cc }
+.hp-baris s { width: 60%; background: #ebe7e1 }
+.hp-baris u { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 800; text-decoration: none; line-height: 1 }
+.hp-baris u.tekan { animation: hero-tekan 4.2s ease both }
+@keyframes hero-tekan { 0%, 30% { transform: none; background: var(--navy) } 34% { transform: scale(.7) } 40%, 100% { transform: none; background: var(--oranye) } }
+.hp-bar { position: absolute; left: 7px; right: 7px; bottom: 7px; height: 20px; border-radius: 7px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 6px; animation: hero-bar 4.2s cubic-bezier(.2,.9,.3,1.2) both }
+.hp-bar span { color: #fff; font-size: 7.5px; font-weight: 700 } .hp-bar em { width: 26px; height: 9px; border-radius: 4px; background: var(--oranye) }
+@keyframes hero-bar { 0%, 45% { transform: translateY(40px) } 55%, 100% { transform: none } }
+.jari { position: absolute; left: calc(50% + 36px); top: 92px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 0 6px rgba(255,255,255,.2); animation: hero-jari 4.2s ease both }
+@keyframes hero-jari { 0% { transform: translate(50px,60px); opacity: 0 } 18% { opacity: 1 } 28% { transform: none } 33% { transform: scale(.75); box-shadow: 0 0 0 14px rgba(255,255,255,0) } 40% { transform: none; opacity: 1 } 55%, 100% { transform: translate(40px,50px); opacity: 0 } }
+.bola { position: absolute; left: calc(50% + 44px); top: 98px; width: 12px; height: 12px; border-radius: 50%; background: var(--oranye); box-shadow: 0 0 12px var(--oranye); opacity: 0; animation: hero-bola 4.2s cubic-bezier(.45,0,.55,1) both }
+@keyframes hero-bola { 0%, 36% { opacity: 0; transform: none } 40% { opacity: 1 } 62% { opacity: 1; transform: translate(34px,-80px) scale(.9) } 70%, 100% { opacity: 0; transform: translate(56px,-58px) scale(.3) } }
+.keranjang { position: absolute; left: calc(50% + 86px); top: 26px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); animation: hero-krj 4.2s ease both }
+.keranjang svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.keranjang b { position: absolute; top: -6px; right: -6px; min-width: 17px; height: 17px; border-radius: 99px; background: var(--oranye); font-size: 10px; display: grid; place-items: center; transform: scale(0); animation: hero-angka 4.2s cubic-bezier(.2,.9,.3,1.5) both }
+@keyframes hero-krj { 0%, 66% { transform: none } 70% { transform: rotate(-10deg) scale(1.1) } 74% { transform: rotate(8deg) } 78%, 100% { transform: none } }
+@keyframes hero-angka { 0%, 68% { transform: scale(0) } 76%, 100% { transform: scale(1) } }
+
+/* --- Adegan 2: split bill --- */
+.total { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); padding: 8px 16px; border-radius: 14px; background: #fff; color: var(--navy); text-align: center; box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); animation: hero-turun .55s cubic-bezier(.2,.9,.3,1.2) both }
+.total small { display: block; font-size: 9px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .08em }
+.total b { font-size: 15px; font-weight: 800 }
+@keyframes hero-turun { from { transform: translate(-50%,-30px); opacity: 0 } to { transform: translateX(-50%); opacity: 1 } }
+.garis { position: absolute; left: 50%; top: 50px; width: 240px; height: 56px; margin-left: -120px; overflow: visible }
+.garis path { fill: none; stroke: rgba(255,255,255,.45); stroke-width: 2; stroke-dasharray: 4 5; stroke-dashoffset: 120; animation: hero-garis 1s ease .5s both }
+@keyframes hero-garis { from { stroke-dashoffset: 120; opacity: 0 } to { stroke-dashoffset: 0; opacity: 1 } }
+.orang { position: absolute; top: 108px; display: grid; justify-items: center; gap: 4px; animation: hero-pop .5s cubic-bezier(.2,.9,.3,1.5) both }
+.orang.o1 { left: calc(50% - 100px); animation-delay: 1.1s } .orang.o2 { left: calc(50% - 20px); animation-delay: 1.3s } .orang.o3 { left: calc(50% + 60px); animation-delay: 1.5s }
+.orang span { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; border: 3px solid rgba(255,255,255,.9) }
+.o1 span { background: #f59e0b } .o2 span { background: #60a5fa } .o3 span { background: #f472b6 }
+.orang b { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.14); animation: hero-pop .4s cubic-bezier(.2,.9,.3,1.5) both; animation-delay: inherit }
+@keyframes hero-pop { from { transform: scale(0); opacity: 0 } to { transform: none; opacity: 1 } }
+.qris { position: absolute; right: 4px; bottom: 4px; width: 42px; height: 42px; border-radius: 10px; background: #fff; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 7px; animation: hero-pop .5s cubic-bezier(.2,.9,.3,1.5) 2.1s both }
+.qris i { background: var(--navy); border-radius: 2px }
+.qris em { position: absolute; inset: -6px -6px auto auto; width: 20px; height: 20px; border-radius: 50%; background: var(--hijau); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; display: grid; place-items: center; animation: hero-pop .4s cubic-bezier(.2,.9,.3,1.6) 2.7s both }
+@media (max-width: 639px) { .qris { display: none } }
+
+/* --- Adegan 3: pesanan siap --- */
+.tiket { position: absolute; left: 50%; top: 20px; width: 150px; margin-left: -75px; padding: 14px 14px 12px; border-radius: 18px; background: #fff; color: var(--navy); text-align: center; box-shadow: 0 16px 30px -12px rgba(0,0,0,.6); animation: hero-hp .6s cubic-bezier(.2,.9,.3,1.2) both }
+.tiket small { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #6b7280 }
+.tiket > b { display: block; font-size: 38px; font-weight: 800; line-height: 1.1; animation: hero-angka-besar 4.2s ease both }
+@keyframes hero-angka-besar { 0%, 45% { color: var(--navy) } 50% { transform: scale(1.15) } 58%, 100% { transform: none; color: var(--oranye) } }
+.tiket .status { position: relative; display: block; height: 24px; margin-top: 6px }
+.tiket .status em { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 99px; font-size: 11px; font-weight: 800; font-style: normal }
+.tiket .masak { background: #fef3c7; color: #92400e; animation: hero-keluar 4.2s ease both }
+.tiket .siap { background: #dcfce7; color: #166534; animation: hero-masuk-status 4.2s cubic-bezier(.2,.9,.3,1.4) both }
+@keyframes hero-keluar { 0%, 44% { opacity: 1; transform: none } 50%, 100% { opacity: 0; transform: translateY(-10px) } }
+@keyframes hero-masuk-status { 0%, 46% { opacity: 0; transform: translateY(10px) scale(.8) } 56%, 100% { opacity: 1; transform: none } }
+.lonceng-h { position: absolute; left: calc(50% + 66px); top: 8px; width: 36px; height: 36px; border-radius: 50%; background: var(--oranye); display: grid; place-items: center; box-shadow: 0 0 0 0 rgba(242,106,46,.6); animation: hero-dering 4.2s ease both }
+.lonceng-h svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+@keyframes hero-dering { 0%, 48% { transform: scale(0) } 54% { transform: scale(1.15) rotate(-18deg); box-shadow: 0 0 0 0 rgba(242,106,46,.6) } 60% { transform: rotate(16deg) } 66% { transform: rotate(-10deg) } 72% { transform: rotate(6deg) } 80% { box-shadow: 0 0 0 16px rgba(242,106,46,0) } 80%, 100% { transform: none } }
+.kertas { position: absolute; left: 50%; top: 70px; width: 7px; height: 11px; border-radius: 2px; opacity: 0; animation: hero-kertas 4.2s ease-out both }
+.k1 { background: var(--oranye); --x: -110px; --y: -40px; --r: 200deg } .k2 { background: var(--kuning); --x: -70px; --y: 60px; --r: -160deg }
+.k3 { background: var(--hijau); --x: 100px; --y: -50px; --r: 240deg } .k4 { background: #60a5fa; --x: 120px; --y: 50px; --r: -220deg }
+.k5 { background: #f472b6; --x: -20px; --y: -70px; --r: 180deg } .k6 { background: #fff; --x: 40px; --y: 80px; --r: -200deg }
+@keyframes hero-kertas { 0%, 50% { opacity: 0; transform: none } 54% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .adegan-1 { opacity: 1; transform: none }
+  .hero .adegan-2, .hero .adegan-3 { display: none }
+}
