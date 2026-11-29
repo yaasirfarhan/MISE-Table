@@ -8,13 +8,13 @@
         $penanda = $pesanan->nomor_antrean ? '#'.$pesanan->nomor_antrean : $pesanan->nomor_transaksi;
         $tanggal = \Carbon\Carbon::parse($pesanan->tanggal)->locale('id')->translatedFormat('j M Y');
     @endphp
-    <x-header-pelanggan judul="Gimana makanannya?"
+    <x-header-pelanggan judul="Gimana makanannya?" :lebar="$items->count() <= 1 ? 'max-w-xl' : 'max-w-5xl'"
         :keterangan="'Pesanan '.$penanda.' · '.$tanggal.'. Rating membantu teman lain memilih.'"
         :kembali="route('pesanan.show', $token)" />
 @endsection
 
 @section('konten')
-<div class="mt-4 pb-10">
+<div @class(['mt-4 pb-10', 'mx-auto max-w-xl' => $items->count() <= 1])>
 
     {{-- [MAGFIRAH · M-09] Pesan dari server --}}
     @if (session('status'))
@@ -35,7 +35,7 @@
           x-data="{ kirim: false }" @submit="if (kirim) { $event.preventDefault() } else { kirim = true }">
         @csrf
 
-        <div class="grid gap-4 md:grid-cols-2 md:items-start">
+        <div @class(['grid gap-4', 'md:grid-cols-2 md:items-start' => $items->count() > 1])>
         @foreach ($items as $it)
             @php
                 $id = $it['id'];
@@ -135,7 +135,7 @@
         @if ($adaYangBisaDinilai)
             <div class="mt-5 flex justify-center">
                 <button type="submit" :disabled="kirim"
-                        class="w-full max-w-sm rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50">
+                        class="w-full rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50">
                     Kirim rating
                 </button>
             </div>

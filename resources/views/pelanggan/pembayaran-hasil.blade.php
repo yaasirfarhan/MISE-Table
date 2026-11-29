@@ -17,7 +17,7 @@
 @endphp
 
 @section('header')
-    <x-header-pelanggan judul="Status pembayaran" :keterangan="$pesanan->nomor_transaksi . ($grup ? ' · grup ' . $grup->kode : '')"
+    <x-header-pelanggan lebar="max-w-md" judul="Status pembayaran" :keterangan="$pesanan->nomor_transaksi . ($grup ? ' · grup ' . $grup->kode : '')"
         :kembali="$keadaan === 'belum' ? route('pembayaran.show', $token) : route('beranda')" />
 @endsection
 

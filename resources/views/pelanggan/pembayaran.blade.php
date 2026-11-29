@@ -16,7 +16,7 @@
 @endphp
 
 @section('header')
-    <x-header-pelanggan :judul="$judul" :kembali="$grup ? route('beranda') : route('pesanan.show', $token)"
+    <x-header-pelanggan lebar="max-w-4xl" :judul="$judul" :kembali="$grup ? route('beranda') : route('pesanan.show', $token)"
         :keterangan="$pesanan->nomor_transaksi . ' · bayar dengan QRIS sebelum waktu habis'">
         <x-slot:kanan>
             <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5a1d06] px-3 py-1.5 text-xs font-bold text-[#ffb59a]">

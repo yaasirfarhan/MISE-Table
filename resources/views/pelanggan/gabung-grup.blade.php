@@ -6,7 +6,7 @@
 @section('judul', 'Gabung grup')
 
 @section('header')
-    <x-header-pelanggan judul="Gabung grup" keterangan="Masukkan kode atau pindai QR dari temanmu."
+    <x-header-pelanggan lebar="max-w-lg" judul="Gabung grup" keterangan="Masukkan kode atau pindai QR dari temanmu."
         :kembali="route('beranda')" />
 @endsection
 

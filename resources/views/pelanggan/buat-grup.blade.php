@@ -6,10 +6,10 @@
 
 @section('header')
     @if ($grup)
-        <x-header-pelanggan judul="Bagikan grup" keterangan="Bagikan kode, tautan, atau QR ke temanmu."
+        <x-header-pelanggan lebar="max-w-lg" judul="Bagikan grup" keterangan="Bagikan kode, tautan, atau QR ke temanmu."
             :kembali="route('grup.keranjang', $grup->kode)" />
     @else
-        <x-header-pelanggan judul="Buat keranjang grup"
+        <x-header-pelanggan lebar="max-w-lg" judul="Buat keranjang grup"
             keterangan="Pesan bareng teman satu meja. Tiap orang pilih menu dari HP sendiri dan bayar bagiannya masing-masing tanpa ribet kalkulator."
             :kembali="route('beranda')" />
     @endif
