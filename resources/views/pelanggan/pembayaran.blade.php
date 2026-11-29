@@ -20,7 +20,7 @@
         :keterangan="$pesanan->nomor_transaksi . ' · bayar dengan QRIS sebelum waktu habis'">
         <x-slot:kanan>
             <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5a1d06] px-3 py-1.5 text-xs font-bold text-[#ffb59a]">
-                ⏱ Sisa <span id="hitung-mundur" data-sisa="{{ $sisaDetik }}">{{ sprintf('%02d:%02d', intdiv($sisaDetik, 60), $sisaDetik % 60) }}</span>
+                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg> Sisa <span id="hitung-mundur" data-sisa="{{ $sisaDetik }}">{{ sprintf('%02d:%02d', intdiv($sisaDetik, 60), $sisaDetik % 60) }}</span>
             </span>
         </x-slot:kanan>
     </x-header-pelanggan>
@@ -88,10 +88,10 @@
                             @php
                                 $dia = (int) $t->anggota_grup_id === (int) $saya?->id;
                                 [$label, $warna] = match ($t->status) {
-                                    'lunas' => ['✓ Lunas', 'bg-[#dcfce7] text-[#166534]'],
+                                    'lunas' => ['Lunas', 'bg-[#dcfce7] text-[#166534]'],
                                     'batal' => ['Dibatalkan', 'bg-isian text-teks-sekunder'],
                                     'kedaluwarsa' => ['Kedaluwarsa', 'bg-[#FFDAD6] text-merah'],
-                                    default => [$t->dibayar_oleh_anggota_id ? '⏳ Ditalangi' : '⏳ Menunggu', 'bg-[#fef3c7] text-[#92400e]'],
+                                    default => [$t->dibayar_oleh_anggota_id ? 'Ditalangi' : 'Menunggu', 'bg-[#fef3c7] text-[#92400e]'],
                                 };
                             @endphp
                             <li class="flex items-center justify-between gap-2 rounded-xl bg-latar-2 p-3 {{ $t->status === 'batal' ? 'opacity-60' : '' }}">
@@ -139,7 +139,7 @@
                 </div>
 
                 @if ($tagihan?->status === 'lunas')
-                    <p class="my-10 text-lg font-bold text-[#166534]">✓ Tagihan ini sudah lunas</p>
+                    <p class="my-10 flex items-center justify-center gap-2 text-lg font-bold text-[#166534]"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg> Tagihan ini sudah lunas</p>
                     <p class="text-sm text-teks-sekunder">{{ $grup ? 'Pesanan diteruskan ke lapak setelah semua bagian lunas atau batas waktu habis.' : '' }}</p>
                 @elseif ($qr)
                     <div class="mx-auto my-5 w-60">{!! $qr !!}</div>
@@ -160,7 +160,7 @@
                     @if ($talangan)
                         <input type="hidden" name="tagihan" value="{{ $tagihan->id }}">
                     @endif
-                    <button class="h-12 w-full rounded-full bg-latar-2 text-sm font-bold ring-1 ring-garis hover:bg-isian">⟳ Cek status pembayaran</button>
+                    <button class="h-12 w-full rounded-full bg-latar-2 text-sm font-bold ring-1 ring-garis hover:bg-isian"><span class="inline-flex items-center gap-2"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg> Cek status pembayaran</span></button>
                 </form>
             </section>
 
@@ -169,7 +169,7 @@
                 <form method="POST" action="{{ route('pembayaran.batal', $token) }}" class="mt-4 text-center"
                       onsubmit="return confirm('Batalkan bagianmu? Menu milikmu dihapus dari pesanan grup dan tidak ditagih.')">
                     @csrf
-                    <button class="text-sm font-semibold text-teks-sekunder hover:text-merah">✕ Batalkan bagianku</button>
+                    <button class="text-sm font-semibold text-teks-sekunder hover:text-merah"><span class="inline-flex items-center gap-1.5"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Batalkan bagianku</span></button>
                 </form>
             @endif
         </div>

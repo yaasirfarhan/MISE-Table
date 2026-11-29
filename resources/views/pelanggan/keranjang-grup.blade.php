@@ -68,7 +68,7 @@
                         @if ($milikku)
                             <span class="rounded-full bg-isian px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em]">Milikmu</span>
                         @else
-                            <span class="flex items-center gap-1 rounded-full bg-latar-2 px-2.5 py-1 text-[11px] font-semibold text-teks-sekunder">🔒 Hanya lihat</span>
+                            <span class="flex items-center gap-1 rounded-full bg-latar-2 px-2.5 py-1 text-[11px] font-semibold text-teks-sekunder"><svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Hanya lihat</span>
                         @endif
                     </div>
 
@@ -160,7 +160,7 @@
         {{-- ===== Kanan: ringkasan grup + aksi pembuat ===== --}}
         <aside class="rounded-2xl bg-white p-5 ring-1 ring-garis md:sticky md:top-4">
             <div class="flex items-center justify-between border-b border-garis pb-3">
-                <p class="font-semibold">👥 {{ $anggota->count() }} anggota</p>
+                <p class="flex items-center gap-2 font-semibold"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.7"/></svg> {{ $anggota->count() }} anggota</p>
                 <span class="rounded-full bg-latar-2 px-2.5 py-0.5 text-xs text-teks-sekunder">{{ $jumlahItem }} item total</span>
             </div>
 
@@ -168,7 +168,7 @@
             <p class="text-3xl font-extrabold">{{ $rp($total) }}</p>
 
             <p class="mt-4 flex gap-2 rounded-xl bg-latar-2 p-3 text-xs leading-5 text-teks-sekunder">
-                <span class="text-oranye">ⓘ</span>
+                <span class="text-oranye"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg></span>
                 Tiap orang bayar bagiannya sendiri setelah checkout. Batas bayar {{ $grup->kantin->batas_bayar_menit ?? 10 }} menit setelah pesanan diajukan.
                 @if ($talangan) Pembuat grup boleh menalangi bagian anggota. @endif
             </p>

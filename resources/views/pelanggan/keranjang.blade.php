@@ -110,7 +110,7 @@
 
             @if ($jumlahLapak > 1)
                 <p class="mt-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs text-teks-sekunder ring-1 ring-garis">
-                    <span aria-hidden="true">ⓘ</span>
+                    <span class="mt-px"><svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg></span>
                     Pesananmu dibagi otomatis ke {{ $jumlahLapak }} lapak. Ambil di masing-masing lapak.
                 </p>
             @endif

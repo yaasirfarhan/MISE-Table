@@ -82,7 +82,7 @@
             <form method="POST" action="{{ route('pembayaran.cek', $token) }}">
                 @csrf
                 @if (request('tagihan'))<input type="hidden" name="tagihan" value="{{ request('tagihan') }}">@endif
-                <button class="h-12 w-full rounded-full bg-navy-900 text-sm font-bold text-white">⟳ Cek lagi</button>
+                <button class="h-12 w-full rounded-full bg-navy-900 text-sm font-bold text-white"><span class="inline-flex items-center gap-2"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg> Cek lagi</span></button>
             </form>
             <a href="{{ route('pembayaran.show', array_filter([$token, 'tagihan' => request('tagihan')])) }}" class="flex h-12 items-center justify-center rounded-full bg-latar-2 text-sm font-bold ring-1 ring-garis">Kembali ke QR</a>
         @elseif ($keadaan === 'menunggu_lain')

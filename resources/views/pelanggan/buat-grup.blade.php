@@ -92,7 +92,7 @@
                 </label>
             @else
                 <p class="mt-3 flex items-start gap-2 rounded-xl bg-latar-2 p-3 text-[11px] text-teks-sekunder">
-                    <span aria-hidden="true">ⓘ</span>
+                    <span class="mt-px"><svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg></span>
                     Talangan tidak tersedia di kantin ini. Setiap anggota membayar tagihannya sendiri.
                 </p>
             @endif
@@ -128,7 +128,7 @@
             <p class="mt-2 font-mono text-4xl font-bold tracking-[0.3em] text-navy-900" aria-label="Kode grup {{ implode(' ', str_split($grup->kode)) }}">{{ $grup->kode }}</p>
             <button type="button" @click="salin(@js($grup->kode), 'kode')"
                     class="mt-3 rounded-xl bg-navy-800 px-4 py-2 text-xs font-bold text-teks-di-gelap">
-                <span x-text="disalin === 'kode' ? 'Kode disalin ✓' : 'Salin kode'">Salin kode</span>
+                <span x-text="disalin === 'kode' ? 'Kode disalin' : 'Salin kode'">Salin kode</span>
             </button>
         </section>
 
@@ -140,7 +140,7 @@
             <div class="mt-3 flex gap-2">
                 <button type="button" @click="salin(@js($tautan), 'tautan')"
                         class="flex-1 rounded-xl bg-navy-800 px-4 py-2 text-xs font-bold text-teks-di-gelap">
-                    <span x-text="disalin === 'tautan' ? 'Tautan disalin ✓' : 'Salin tautan'">Salin tautan</span>
+                    <span x-text="disalin === 'tautan' ? 'Tautan disalin' : 'Salin tautan'">Salin tautan</span>
                 </button>
                 <button type="button" x-show="bisaBagi" x-cloak @click="bagi()"
                         class="rounded-xl bg-isian px-4 py-2 text-xs font-bold text-navy-900">Bagikan</button>
