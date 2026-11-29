@@ -63,7 +63,7 @@
                         {{-- Foto + label stok --}}
                         <div class="relative h-32 overflow-hidden rounded-lg bg-isian">
                             @if ($item->foto)
-                                <img src="{{ asset('storage/' . $item->foto) }}" alt="{{ $item->nama }}" class="size-full object-cover">
+                                <img src="{{ $item->alamatFoto() }}" alt="{{ $item->nama }}" class="size-full object-cover">
                             @else
                                 <span class="flex size-full items-center justify-center text-3xl font-bold text-teks-redup">{{ mb_substr($item->nama, 0, 1) }}</span>
                             @endif

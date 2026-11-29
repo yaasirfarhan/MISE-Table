@@ -69,4 +69,19 @@ class Menu extends Model
         $this->stok = 0;
         $this->save();
     }
+
+    // Alamat foto untuk tag <img>. Foto bisa berasal dari dua tempat:
+    //  - upload penjual (P-04)        → storage/app/public/menu/...  → /storage/menu/...
+    //  - foto contoh seeder (public)  → public/img/menu/...           → /img/menu/...
+    public function alamatFoto(): ?string
+    {
+        if (! $this->foto) {
+            return null;
+        }
+        if (str_starts_with($this->foto, 'http') || str_starts_with($this->foto, '/')) {
+            return $this->foto;
+        }
+
+        return asset(str_starts_with($this->foto, 'img/') ? $this->foto : 'storage/' . $this->foto);
+    }
 }

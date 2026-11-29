@@ -28,7 +28,7 @@
     <div class="flex items-center gap-3 rounded-xl bg-latar-2 p-2">
         <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
             @if ($menuForm?->foto)
-                <img src="{{ asset('storage/' . $menuForm->foto) }}" alt="" class="size-full object-cover">
+                <img src="{{ $menuForm->alamatFoto() }}" alt="" class="size-full object-cover">
             @else
                 <span class="flex size-full items-center justify-center px-2 text-center text-[10px] font-bold leading-tight text-teks-redup">Belum ada foto</span>
             @endif

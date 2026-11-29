@@ -50,7 +50,8 @@ class KelolaMenuController extends Controller
 
         $fotoBaru = $this->simpanFoto($request);
         if ($fotoBaru) {
-            if ($menu->foto) {
+            // Foto contoh seeder (public/img/menu) dipakai bersama, jadi tidak ikut dihapus.
+            if ($menu->foto && ! str_starts_with($menu->foto, 'img/')) {
                 Storage::disk('public')->delete($menu->foto);
             }
             $data['foto'] = $fotoBaru;

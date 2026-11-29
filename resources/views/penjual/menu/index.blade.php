@@ -93,7 +93,7 @@
                                 <td class="py-4 pl-4 pr-2">
                                     <div class="relative size-12 overflow-hidden rounded-xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] {{ $item->stok === 0 ? 'opacity-75' : '' }}">
                                         @if ($item->foto)
-                                            <img src="{{ asset('storage/' . $item->foto) }}" alt="{{ $item->nama }}" class="size-full object-cover">
+                                            <img src="{{ $item->alamatFoto() }}" alt="{{ $item->nama }}" class="size-full object-cover">
                                         @else
                                             <span class="flex size-full items-center justify-center text-lg font-bold text-teks-redup">
                                                 {{ mb_substr($item->nama, 0, 1) }}
