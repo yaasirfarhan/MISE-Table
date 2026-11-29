@@ -36,11 +36,13 @@ class RekapHarianService
 
         $split = $this->itemBayar($id, $tanggal)->groupBy('b.metode')
             ->selectRaw('b.metode, SUM(ip.subtotal) AS total, COUNT(DISTINCT pl.id) AS trx')->get()->keyBy('metode');
-        $bagi = function (string $m) use ($split, $trx) {
+        // Persentase dihitung dari NILAI penjualan (sesuai Figma P-05: Rp812rb dari Rp1,248jt = 65%),
+        // bukan dari jumlah transaksi.
+        $bagi = function (string $m) use ($split, $total) {
             $r = $split->get($m);
 
             return ['total' => (int) ($r->total ?? 0), 'trx' => (int) ($r->trx ?? 0),
-                'persen' => $trx > 0 ? (int) round(($r->trx ?? 0) / $trx * 100) : 0];
+                'persen' => $total > 0 ? (int) round(($r->total ?? 0) / $total * 100) : 0];
         };
 
         $menu = $this->item($id, $tanggal)->groupBy('ip.menu_id')

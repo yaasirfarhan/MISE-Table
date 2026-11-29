@@ -20,9 +20,9 @@
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <a href="{{ $grup ? route('beranda') : route('pesanan.show', $token) }}" class="grid size-10 place-items-center rounded-full bg-white/12" aria-label="Kembali">←</a>
-            <h1 class="text-2xl font-extrabold">{{ $judul }}</h1>
+            <h1 class="text-xl font-extrabold sm:text-2xl">{{ $judul }}</h1>
         </div>
-        <span class="flex items-center gap-1.5 rounded-full bg-[#5a1d06] px-3 py-1.5 text-xs font-bold text-[#ffb59a]">
+        <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5a1d06] px-3 py-1.5 text-xs font-bold text-[#ffb59a]">
             ⏱ Sisa <span id="hitung-mundur" data-sisa="{{ $sisaDetik }}">{{ sprintf('%02d:%02d', intdiv($sisaDetik, 60), $sisaDetik % 60) }}</span>
         </span>
     </div>
@@ -69,9 +69,9 @@
                         @endforeach
                     </ul>
 
-                    <div class="mt-4 flex items-end justify-between rounded-xl bg-latar-2 p-4">
+                    <div class="mt-4 flex items-end justify-between gap-3 rounded-xl bg-latar-2 p-4">
                         <p class="text-xs font-bold uppercase tracking-[0.06em] text-teks-sekunder">{{ $grup ? 'Total bagianmu' : 'Total bayar' }}</p>
-                        <p class="text-3xl font-extrabold text-oranye">{{ $rp($tagihan->jumlah) }}</p>
+                        <p class="whitespace-nowrap text-2xl font-extrabold text-oranye sm:text-3xl">{{ $rp($tagihan->jumlah) }}</p>
                     </div>
                 @elseif ($grup && ! $saya)
                     <p class="text-sm text-teks-sekunder">Perangkat ini tidak terdaftar sebagai anggota grup {{ $grup->kode }}. Buka halaman ini dari perangkat yang dipakai saat bergabung.</p>
@@ -148,7 +148,7 @@
                 @elseif ($qr)
                     <div class="mx-auto my-5 w-60">{!! $qr !!}</div>
                     <p class="text-xs font-semibold uppercase tracking-[0.06em] text-teks-sekunder">Nominal tepat</p>
-                    <p class="text-4xl font-extrabold">{{ $rp($tagihan->jumlah) }}</p>
+                    <p class="whitespace-nowrap text-3xl font-extrabold sm:text-4xl">{{ $rp($tagihan->jumlah) }}</p>
                     <p class="mx-auto mt-2 max-w-xs text-sm text-teks-sekunder">Pindai dengan aplikasi mobile banking atau e-wallet (GoPay, OVO, Dana, BCA Mobile, ShopeePay).</p>
                     @if ($simulator)
                         <a href="{{ $simulator }}" target="_blank" rel="noopener" class="mt-2 inline-block text-xs text-oranye underline">Gambar QR untuk simulator Midtrans (sandbox)</a>
