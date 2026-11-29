@@ -151,7 +151,7 @@ window.MiseAnimasi = (function () {
   var hero = document.querySelector('[data-hero]');
   if (!hero) return;
   var tombol = hero.querySelectorAll('.hero-progres button');
-  var durasi = 4200, ke = 1, waktu = null;
+  var durasi = 4200, ke = 1, waktu = null, mulai = 0, sisa = durasi;
   hero.style.setProperty('--durasi', durasi + 'ms');
 
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -180,20 +180,32 @@ window.MiseAnimasi = (function () {
     jadwal();
   }
 
-  function jadwal() {
+  function jadwal(ms) {
     clearTimeout(waktu);
-    waktu = setTimeout(function () { tampilkan(ke % 3 + 1); }, durasi);
+    sisa = ms || durasi;
+    mulai = Date.now();
+    waktu = setTimeout(function () { tampilkan(ke % 3 + 1); }, sisa);
   }
 
   tombol.forEach(function (t) {
-    t.addEventListener('click', function () { tampilkan(parseInt(t.dataset.ke, 10)); });
+    t.addEventListener('click', function () { hero.classList.remove('jeda'); tampilkan(parseInt(t.dataset.ke, 10)); });
   });
 
-  // Berhenti sebentar saat disentuh/disorot, dan saat tab tidak terlihat.
-  function jeda() { hero.classList.add('jeda'); clearTimeout(waktu); }
-  function lanjut() { if (!hero.classList.contains('jeda')) return; hero.classList.remove('jeda'); tampilkan(ke); }
-  hero.addEventListener('mouseenter', jeda);
-  hero.addEventListener('mouseleave', lanjut);
+  // Berhenti sebentar saat disorot atau tab tidak terlihat, lalu MELANJUTKAN dari posisi
+  // terakhir (tidak mengulang adegan dari awal, supaya tidak berkedip saat mouse lewat).
+  function jeda() {
+    if (hero.classList.contains('jeda')) return;
+    hero.classList.add('jeda');
+    clearTimeout(waktu);
+    sisa = Math.max(300, sisa - (Date.now() - mulai));
+  }
+  function lanjut() {
+    if (!hero.classList.contains('jeda')) return;
+    hero.classList.remove('jeda');
+    jadwal(sisa);
+  }
+  hero.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') jeda(); });
+  hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') lanjut(); });
   document.addEventListener('visibilitychange', function () { document.hidden ? jeda() : lanjut(); });
 
   tampilkan(1);
