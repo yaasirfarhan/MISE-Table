@@ -5,7 +5,7 @@
     $menipis = ! $alasan && $menu->stokMenipis(); // method milik model Menu (Fahry/Tugas 1)
 @endphp
 
-<article @class(['overflow-hidden rounded-2xl bg-white ring-1 ring-garis', 'opacity-60' => $alasan])>
+<article @class(['kartu-menu overflow-hidden rounded-2xl bg-white ring-1 ring-garis', 'opacity-60' => $alasan])>
     {{-- [MAGFIRAH · M-03] Foto menu menuju halaman detail --}}
     <a href="{{ route('menu.show', $menu) }}" class="relative block aspect-[4/3] bg-isian">
         @if ($menu->foto_url)
@@ -50,7 +50,7 @@
             @else
                {{-- [MAGFIRAH · M-01] Tombol tambah: memanggil tambah() milik komponen Alpine 'beranda' --}}
                 <button type="button" @click="tambah({{ $menu->id }})" :disabled="sibuk"
-                        class="grid size-8 place-items-center rounded-lg bg-navy-800 text-lg font-bold leading-none text-teks-di-gelap disabled:opacity-50"
+                        class="tombol-tambah grid size-8 place-items-center rounded-lg bg-navy-800 text-lg font-bold leading-none text-teks-di-gelap disabled:opacity-50"
                         aria-label="Tambah {{ $menu->nama }}">+</button>
             @endif
         </div>

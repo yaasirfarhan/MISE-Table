@@ -1,0 +1,50 @@
+/* Animasi halaman pelanggan (pembeli). Murni tampilan, tidak mengubah data.
+   Kelas .siap-muncul hanya dipasang oleh JS, jadi tanpa JS semua tetap terlihat. */
+
+@keyframes pl-naik    { from { opacity: 0; transform: translateY(16px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes pl-geser   { 0%,100% { transform: translate(0,0) } 50% { transform: translate(-18px,10px) } }
+@keyframes pl-bar     { from { transform: translateY(110%) } to { transform: none } }
+@keyframes pl-toast   { 0% { opacity: 0; transform: translateY(10px) scale(.9) } 60% { transform: translateY(-2px) scale(1.03) } 100% { opacity: 1; transform: none } }
+@keyframes pl-pop     { 0% { transform: scale(1) } 40% { transform: scale(1.45) } 100% { transform: scale(1) } }
+@keyframes pl-tekan   { 0% { transform: scale(1) } 40% { transform: scale(.82) } 70% { transform: scale(1.12) } 100% { transform: scale(1) } }
+@keyframes pl-denyut  { 0% { box-shadow: 0 0 0 0 rgba(242,106,46,.45) } 70% { box-shadow: 0 0 0 10px rgba(242,106,46,0) } 100% { box-shadow: 0 0 0 0 rgba(242,106,46,0) } }
+
+/* Konten muncul bergiliran saat masuk layar */
+.siap-muncul { opacity: 0 }
+.siap-muncul.muncul { animation: pl-naik .55s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms) }
+
+/* Header navy: cahaya oranye lembut yang bergerak pelan */
+.hdr-pelanggan { position: relative; overflow: hidden; isolation: isolate }
+.hdr-pelanggan::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: 260px; height: 260px; right: -70px; top: -120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,106,46,.30), transparent 65%);
+  animation: pl-geser 9s ease-in-out infinite;
+}
+
+/* Kartu menu: terangkat dan foto sedikit membesar saat disorot */
+.kartu-menu, .kartu-favorit { transition: transform .25s ease, box-shadow .25s ease }
+.kartu-menu img { transition: transform .5s ease }
+@media (hover: hover) {
+  .kartu-menu:hover, .kartu-favorit:hover { transform: translateY(-4px); box-shadow: 0 14px 28px -16px rgba(17,26,46,.35) }
+  .kartu-menu:hover img { transform: scale(1.06) }
+}
+.kartu-menu:active, .kartu-favorit:active { transform: scale(.98) }
+
+/* Tombol + memantul saat ditekan */
+.tombol-tambah { transition: transform .15s ease }
+.tombol-tambah:active { animation: pl-tekan .35s ease }
+
+/* Bar keranjang naik dari bawah, angka item "pop" saat bertambah */
+.bar-keranjang > div { animation: pl-bar .4s cubic-bezier(.2,.8,.2,1) both }
+.angka-keranjang { display: inline-block }
+.angka-keranjang.pop { animation: pl-pop .4s ease }
+.toast-pelanggan { animation: pl-toast .35s ease both }
+
+/* Kartu pesanan aktif berdenyut halus supaya terlihat */
+.kartu-aktif { animation: pl-denyut 2.4s ease-out 1s 3 }
+
+@media (prefers-reduced-motion: reduce) {
+  .siap-muncul { opacity: 1 }
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}

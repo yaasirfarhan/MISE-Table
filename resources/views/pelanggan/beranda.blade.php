@@ -22,7 +22,7 @@
 
     {{-- [MAGFIRAH · M-01] Kartu Pesanan aktif. Dibaca dari localStorage; ditulis oleh halaman M-08. --}}
     <template x-if="pesananAktif">
-        <a :href="pesananAktif.url" class="mt-4 flex items-center justify-between rounded-2xl bg-white p-4 ring-1 ring-garis">
+        <a :href="pesananAktif.url" class="kartu-aktif mt-4 flex items-center justify-between rounded-2xl bg-white p-4 ring-1 ring-garis">
             <div>
                 <p class="text-[10px] font-bold uppercase tracking-wide text-oranye">Pesanan aktif</p>
                 <p class="text-sm font-bold text-navy-900"
@@ -130,15 +130,15 @@
 
     {{-- [MAGFIRAH · M-01] Pesan singkat (berhasil / gagal tambah ke keranjang) --}}
     <div x-show="pesan" x-cloak x-transition role="status"
-         class="fixed inset-x-0 bottom-24 z-40 mx-auto w-fit max-w-[90%] rounded-full px-4 py-2 text-xs font-semibold text-white"
+         class="toast-pelanggan fixed inset-x-0 bottom-24 z-40 mx-auto w-fit max-w-[90%] rounded-full px-4 py-2 text-xs font-semibold text-white"
          :class="galat ? 'bg-merah' : 'bg-[#15803D]'" x-text="pesan"></div>
 
     {{-- [MAGFIRAH · M-01] Bar keranjang bawah: jumlah item dan total ikut berubah --}}
-    <div x-show="jumlah > 0" x-cloak class="fixed inset-x-0 bottom-0 z-30 px-4 pb-4">
+    <div x-show="jumlah > 0" x-cloak class="bar-keranjang fixed inset-x-0 bottom-0 z-30 px-4 pb-4">
         <div class="mx-auto flex max-w-xl items-center justify-between rounded-2xl bg-navy-900 px-4 py-3 text-teks-di-gelap shadow-lg">
             <div>
                 <p class="text-[11px] text-teks-redup">Keranjangmu</p>
-                <p class="text-sm font-bold"><span x-text="jumlah"></span> item · <span x-text="rupiah(total)"></span></p>
+                <p class="text-sm font-bold"><span class="angka-keranjang" x-text="jumlah"></span> item · <span x-text="rupiah(total)"></span></p>
             </div>
             <a href="{{ route('keranjang.index') }}" class="rounded-xl bg-oranye px-4 py-2 text-sm font-bold text-white">Lihat keranjang →</a>
         </div>

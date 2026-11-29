@@ -2,7 +2,7 @@
      Wajib berada di dalam x-data="beranda(...)" karena memakai tambah() dan sibuk. --}}
 @php $alasan = $menu->alasan_tidak_bisa; @endphp
 
-<article @class(['flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-garis', 'opacity-60' => $alasan])>
+<article @class(['kartu-favorit flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-garis', 'opacity-60' => $alasan])>
     <a href="{{ route('menu.show', $menu) }}" class="size-16 shrink-0 overflow-hidden rounded-xl bg-isian">
         @if ($menu->foto_url)
             <img src="{{ $menu->foto_url }}" alt="{{ $menu->nama }}" loading="lazy" class="size-full object-cover">
@@ -33,7 +33,7 @@
         <span class="rounded-full bg-isian px-2 py-1 text-[10px] font-semibold text-teks-redup">{{ $alasan }}</span>
     @else
         <button type="button" @click="tambah({{ $menu->id }})" :disabled="sibuk"
-                class="grid size-9 shrink-0 place-items-center rounded-full bg-navy-800 text-lg font-bold leading-none text-teks-di-gelap disabled:opacity-50"
+                class="tombol-tambah grid size-9 shrink-0 place-items-center rounded-full bg-navy-800 text-lg font-bold leading-none text-teks-di-gelap disabled:opacity-50"
                 aria-label="Tambah {{ $menu->nama }}">+</button>
     @endif
 </article>

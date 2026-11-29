@@ -14,6 +14,8 @@
     {{-- [MAGFIRAH] Alpine lewat CDN, versi sama dengan halaman login --}}
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
     <style>[x-cloak] { display: none !important; }</style>
+    <link rel="stylesheet" href="{{ asset('css/animasi-pelanggan.css') }}">
+    <script defer src="{{ asset('js/animasi-pelanggan.js') }}"></script>
 </head>
 <body class="bg-latar font-sans text-navy-900 antialiased">
     @yield('header')

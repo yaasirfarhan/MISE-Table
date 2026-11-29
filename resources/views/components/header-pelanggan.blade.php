@@ -3,7 +3,7 @@
      Slot: isi bebas di bawah judul (misal kode grup); slot 'kanan' untuk elemen di pojok kanan atas. --}}
 @props(['judul', 'keterangan' => null, 'merek' => false, 'kembali' => null, 'keranjang' => null, 'jumlah' => 0])
 
-<header class="rounded-b-[28px] bg-navy-800 px-4 pb-6 pt-5 text-teks-di-gelap">
+<header class="hdr-pelanggan rounded-b-[28px] bg-navy-800 px-4 pb-6 pt-5 text-teks-di-gelap">
     <div class="mx-auto max-w-5xl">
         <div class="flex items-center justify-between">
             @if ($kembali)
