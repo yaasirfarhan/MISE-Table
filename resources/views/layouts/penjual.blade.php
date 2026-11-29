@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/lonceng.css') }}">
+    <script defer src="{{ asset('js/lonceng.js') }}"></script>
     @stack('gaya')
 </head>
 <body class="bg-isian font-sans text-navy-900 antialiased">
@@ -78,11 +80,8 @@
             </button>
 
             <div class="ml-auto flex items-center gap-3 sm:gap-4">
-                {{-- Notifikasi (belum berfungsi, sama seperti di panel pengelola) --}}
-                <button type="button" aria-label="Notifikasi"
-                        class="grid h-[38px] w-9 place-items-center rounded-[10px] text-navy-800 hover:bg-isian focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye">
-                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-                </button>
+                {{-- Notifikasi: pesanan baru dan stok menipis (NotifikasiStaf) --}}
+                <x-lonceng />
 
                 <span class="hidden h-9 w-px bg-[#d8d6d1] sm:block"></span>
 

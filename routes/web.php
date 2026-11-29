@@ -24,6 +24,7 @@ Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->n
 
 // Menu akun staf (Tugas 1): ganti kata sandi untuk penjual dan pengelola.
 Route::middleware('auth')->group(function () {
+    Route::get('/notifikasi', \App\Http\Controllers\NotifikasiController::class)->middleware('throttle:30,1')->name('notifikasi');
     Route::get('/akun/kata-sandi', [AkunController::class, 'formKataSandi'])->name('akun.sandi');
     Route::put('/akun/kata-sandi', [AkunController::class, 'ubahKataSandi'])->middleware('throttle:10,1')->name('akun.sandi.ubah');
 });

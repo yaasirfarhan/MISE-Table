@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/staf.css') }}">
   <link rel="stylesheet" href="{{ asset('css/animasi.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/lonceng.css') }}">
+  <script defer src="{{ asset('js/lonceng.js') }}"></script>
   <script defer src="{{ asset('js/animasi.js') }}"></script>
   @stack('skrip')
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
@@ -84,7 +86,7 @@
       </div>
 
       <div class="akun" x-data="{ o: false }" x-on:click.outside="o = false" x-on:keydown.escape.window="o = false">
-        <button type="button" class="ikon" aria-label="Notifikasi"><svg class="ic"><use href="#i-bell"/></svg></button>
+        <x-lonceng />
         <span class="garis-v"></span>
         <button type="button" class="profil" x-on:click="o = !o" x-bind:aria-expanded="o" aria-haspopup="menu">
           <span><b>{{ $u->name }}</b><small>{{ $u->adalahPengelola() ? 'Pengelola '.$namaKantin : 'Penjual'.($lapakSaya ? ' · Lapak '.$lapakSaya->nomor : '') }}</small></span>

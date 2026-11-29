@@ -1,0 +1,41 @@
+/* Lonceng notifikasi panel staf */
+.lonceng { position: relative }
+.lonceng > summary { list-style: none }
+.lonceng > summary::-webkit-details-marker { display: none }
+.lonceng-tombol {
+  position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+  cursor: pointer; color: #1a2338; transition: background-color .15s ease;
+}
+.lonceng-tombol:hover, .lonceng[open] .lonceng-tombol { background: #ebe9e5 }
+.lonceng-tombol:focus-visible { outline: 3px solid #f26a2e; outline-offset: 2px }
+.lonceng-tombol svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 10% }
+.lonceng-angka {
+  position: absolute; top: 3px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px;
+  background: #e8541e; color: #fff; font: 700 10px/17px 'Plus Jakarta Sans', system-ui, sans-serif; text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+.lonceng-tombol:has(.lonceng-angka) svg { animation: lonceng-goyang 2.8s ease-in-out 1s infinite }
+@keyframes lonceng-goyang {
+  0%, 70%, 100% { transform: none }
+  74% { transform: rotate(14deg) } 78% { transform: rotate(-12deg) } 82% { transform: rotate(9deg) }
+  86% { transform: rotate(-6deg) } 90% { transform: rotate(3deg) }
+}
+.lonceng-pop {
+  position: absolute; right: -8px; top: calc(100% + 10px); z-index: 50; width: min(340px, 90vw);
+  background: #fff; border-radius: 16px; padding: 8px; box-shadow: 0 20px 40px -12px rgba(17,26,46,.3), 0 0 0 1px #e6e3de;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; text-align: left;
+  animation: lonceng-buka .22s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes lonceng-buka { from { opacity: 0; transform: translateY(-6px) scale(.97) } to { opacity: 1; transform: none } }
+.lonceng-pop header { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 10px 10px; border-bottom: 1px solid #efede9; margin-bottom: 4px }
+.lonceng-pop header b { font-size: .95rem; color: #111a2e }
+.lonceng-pop header small { font-size: .75rem; color: #5b6478; font-weight: 600 }
+.lonceng-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 12px; text-decoration: none; color: #111a2e }
+.lonceng-item:hover { background: #f6f4f1 }
+.lonceng-item i { flex: none; width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; background: #5d6a8f }
+.lonceng-item.jenis-pesanan i { background: #e8541e }
+.lonceng-item.jenis-stok i, .lonceng-item.jenis-akun i { background: #d97706 }
+.lonceng-item b { display: block; font-size: .86rem; font-weight: 700 }
+.lonceng-item small { display: block; margin-top: 2px; font-size: .76rem; color: #5b6478 }
+.lonceng-kosong { padding: 18px 10px; font-size: .84rem; color: #5b6478; text-align: center }
+@media (prefers-reduced-motion: reduce) { .lonceng-tombol svg, .lonceng-pop { animation: none !important } }
