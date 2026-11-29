@@ -37,22 +37,22 @@ class DatabaseSeeder extends Seeder
 
         $lapakList = [
             ['nomor' => 2, 'nama' => 'Nasi & Lauk', 'penjual' => 'Bu Ani', 'email' => 'ani@mise.test', 'status' => 'buka', 'menu' => [
-                ['Nasi Ayam Goreng', 'Nasi', 15000, 20, 10],
-                ['Nasi Ikan Bakar', 'Nasi', 18000, 12, 15],
-                ['Nasi Telur Balado', 'Nasi', 12000, 25, 8],
+                ['Nasi Ayam Goreng', 'Nasi', 15000, 20, 10, 'Ayam goreng bumbu kuning, sambal'],
+                ['Nasi Ikan Bakar', 'Nasi', 18000, 12, 15, 'Ikan bakar kecap, lalapan'],
+                ['Nasi Telur Balado', 'Nasi', 12000, 25, 8, 'Telur rebus sambal balado'],
             ]],
             ['nomor' => 3, 'nama' => 'Mie & Bakso', 'penjual' => 'Pak Hasan', 'email' => 'hasan@mise.test', 'status' => 'buka', 'menu' => [
-                ['Bakso Urat', 'Bakso', 15000, 30, 7],
-                ['Mie Ayam', 'Mie', 13000, 25, 8],
-                ['Mie Goreng Spesial', 'Mie', 14000, 0, 10], // stok habis, untuk uji
+                ['Bakso Urat', 'Bakso', 15000, 30, 7, 'Kuah kaldu sapi, mi kuning'],
+                ['Mie Ayam', 'Mie', 13000, 25, 8, 'Ayam kecap, pangsit renyah'],
+                ['Mie Goreng Spesial', 'Mie', 14000, 0, 10, 'Telur, bakso, sayur'], // stok habis, untuk uji
             ]],
             ['nomor' => 5, 'nama' => 'Minuman', 'penjual' => 'Kak Wulan', 'email' => 'wulan@mise.test', 'status' => 'buka', 'menu' => [
-                ['Es Teh Manis', 'Minuman', 4000, 50, 2],
-                ['Es Jeruk', 'Minuman', 6000, 40, 3],
-                ['Kopi Susu', 'Minuman', 10000, 30, 4],
+                ['Es Teh Manis', 'Minuman', 4000, 50, 2, 'Teh melati, gula aren'],
+                ['Es Jeruk', 'Minuman', 6000, 40, 3, 'Jeruk peras segar'],
+                ['Kopi Susu', 'Minuman', 10000, 30, 4, 'Robusta, susu kental manis'],
             ]],
             ['nomor' => 6, 'nama' => 'Jajanan', 'penjual' => 'Pak Yusuf', 'email' => 'yusuf@mise.test', 'status' => 'tutup', 'menu' => [
-                ['Pisang Goreng', 'Jajanan', 5000, 20, 5],
+                ['Pisang Goreng', 'Jajanan', 5000, 20, 5, 'Pisang kepok, tepung renyah'],
             ]],
         ];
 
@@ -62,6 +62,9 @@ class DatabaseSeeder extends Seeder
                 'email' => $lapak['email'],
                 'password' => $sandi,
                 'peran' => 'penjual',
+                // Akun contoh dianggap sudah mengatur sandinya. Lapak 6 sengaja belum,
+                // supaya status "Perlu atur kata sandi" di A-01 tetap bisa didemokan.
+                'email_verified_at' => $lapak['nomor'] === 6 ? null : $now,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
@@ -76,10 +79,11 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => $now,
             ]);
 
-            foreach ($lapak['menu'] as [$nama, $kategori, $harga, $stok, $waktuMasak]) {
+            foreach ($lapak['menu'] as [$nama, $kategori, $harga, $stok, $waktuMasak, $deskripsi]) {
                 DB::table('menu')->insert([
                     'lapak_id' => $lapakId,
                     'nama' => $nama,
+                    'deskripsi' => $deskripsi,
                     'kategori' => $kategori,
                     'harga' => $harga,
                     'stok' => $stok,

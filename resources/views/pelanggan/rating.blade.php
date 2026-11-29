@@ -135,7 +135,7 @@
         @if ($adaYangBisaDinilai)
             <div class="mt-5 flex justify-center">
                 <button type="submit" :disabled="kirim"
-                        class="w-full max-w-sm rounded-full bg-oranye px-6 py-3 text-sm font-bold text-white disabled:opacity-50">
+                        class="w-full max-w-sm rounded-full bg-navy-900 px-6 py-3 text-sm font-bold text-white disabled:opacity-50">
                     Kirim rating
                 </button>
             </div>

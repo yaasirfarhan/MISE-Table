@@ -16,7 +16,12 @@
     {{-- Kotak kode: selalu tampil supaya pelanggan bisa mencoba kode lain --}}
     <form method="GET" action="{{ route('grup.gabung') }}" class="rounded-2xl bg-white p-4 ring-1 ring-garis">
         <label for="kode" class="block text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Kode undangan</label>
-        <div class="mt-1 flex gap-2">
+
+        {{-- 6 kotak kode seperti Figma M-06. Dibuat JavaScript dari input asli di bawah;
+             tanpa JavaScript, input asli tetap bisa dipakai. --}}
+        <div data-kotak-kode class="mt-2 hidden grid-cols-6 gap-2" aria-hidden="true"></div>
+
+        <div data-input-asli class="mt-1 flex gap-2">
             <input id="kode" name="kode" type="text" value="{{ $kode }}" maxlength="12" autocomplete="off"
                    autocapitalize="characters" spellcheck="false" placeholder="ABC234" required
                    class="min-w-0 flex-1 rounded-xl border-0 bg-isian p-3 text-center font-mono text-lg font-bold uppercase tracking-[0.3em] text-navy-900 placeholder:text-teks-redup placeholder:font-normal">
@@ -95,7 +100,7 @@
                 @error('email') <p class="mt-1 text-[11px] font-semibold text-merah">{{ $message }}</p> @enderror
 
                 <button type="submit" :disabled="kirim"
-                        class="mt-5 w-full rounded-xl bg-oranye px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                        class="mt-5 w-full rounded-full bg-navy-900 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
                     Gabung grup
                 </button>
             </form>
@@ -110,4 +115,54 @@
 
 @push('scripts')
     @include('pelanggan.partials.skrip-data-diri')
+    <script>
+        // Ubah input kode menjadi 6 kotak: ketik otomatis pindah kotak, Backspace mundur,
+        // tempel (paste) kode langsung terisi, dan formulir terkirim saat 6 karakter lengkap.
+        (() => {
+            const wadah = document.querySelector('[data-kotak-kode]');
+            const asli = document.getElementById('kode');
+            if (!wadah || !asli) return;
+            const form = asli.form;
+            const IZIN = /[A-HJ-NP-Z2-9]/;
+            const kotak = [];
+
+            for (let i = 0; i < 6; i++) {
+                const k = document.createElement('input');
+                k.type = 'text'; k.maxLength = 1; k.inputMode = 'text'; k.autocomplete = 'off';
+                k.setAttribute('aria-label', `Karakter kode ke-${i + 1}`);
+                k.className = 'h-14 w-full rounded-xl bg-white text-center font-mono text-2xl font-bold uppercase text-navy-900 ring-1 ring-garis focus:outline-none focus:ring-2 focus:ring-navy-900';
+                wadah.appendChild(k);
+                kotak.push(k);
+            }
+
+            const isi = (teks) => {
+                const huruf = teks.toUpperCase().split('').filter((c) => IZIN.test(c)).slice(0, 6);
+                kotak.forEach((k, i) => { k.value = huruf[i] ?? ''; });
+                sinkron();
+                (kotak[huruf.length] ?? kotak[5]).focus();
+            };
+            const sinkron = () => {
+                asli.value = kotak.map((k) => k.value).join('');
+                if (asli.value.length === 6 && asli.value !== @js($kode ?? '')) form.requestSubmit();
+            };
+
+            kotak.forEach((k, i) => {
+                k.addEventListener('input', () => {
+                    const c = k.value.toUpperCase().slice(-1);
+                    k.value = IZIN.test(c) ? c : '';
+                    if (k.value && kotak[i + 1]) kotak[i + 1].focus();
+                    sinkron();
+                });
+                k.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !k.value && kotak[i - 1]) { kotak[i - 1].focus(); kotak[i - 1].value = ''; sinkron(); }
+                });
+                k.addEventListener('paste', (e) => { e.preventDefault(); isi(e.clipboardData.getData('text')); });
+            });
+
+            isi(asli.value);
+            wadah.classList.replace('hidden', 'grid');
+            asli.closest('[data-input-asli]').classList.add('hidden');
+            if (!asli.value) kotak[0].focus();
+        })();
+    </script>
 @endpush

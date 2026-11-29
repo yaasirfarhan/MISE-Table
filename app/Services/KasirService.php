@@ -75,7 +75,7 @@ class KasirService
                 'sumber'          => Pesanan::SUMBER_KASIR,
                 'jenis'           => 'solo',
                 'nomor_transaksi' => KodeGenerator::nomorTransaksi(),
-                'tanggal'         => today(),
+                'tanggal'         => today()->toDateString(), // sama dengan Checkout: simpan tanggal saja
                 'nama_pemesan'    => $namaPemesan,
                 'email_pemesan'   => $emailPemesan,
                 // Token hanya dibuat kalau ada email, supaya struk email bisa memuat tautan status/rating.

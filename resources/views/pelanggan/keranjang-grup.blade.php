@@ -6,13 +6,9 @@
 @section('judul', 'Keranjang grup')
 
 @section('header')
-<header class="rounded-b-[28px] bg-navy-800 px-4 pb-6 pt-5 text-teks-di-gelap">
-    <div class="mx-auto max-w-5xl">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('beranda') }}" class="grid size-10 place-items-center rounded-full bg-white/12" aria-label="Kembali ke beranda">←</a>
-            <h1 class="text-2xl font-extrabold">Keranjang grup</h1>
-        </div>
-        <div class="mt-5 flex flex-wrap items-center gap-3">
+    <x-header-pelanggan judul="Keranjang grup" :kembali="route('beranda')"
+        :keterangan="$anggota->count() . ' anggota · tiap orang bayar bagiannya sendiri'">
+        <div class="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" data-salin="{{ $grup->kode }}"
                     class="flex items-center gap-2 rounded-full bg-navy-900 px-4 py-2" aria-label="Salin kode grup">
                 <span class="text-[10px] font-bold tracking-[0.1em] text-teks-di-gelap/70">KODE:</span>
@@ -24,8 +20,7 @@
                 Bagikan link / QR
             </a>
         </div>
-    </div>
-</header>
+    </x-header-pelanggan>
 @endsection
 
 @section('konten')

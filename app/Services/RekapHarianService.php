@@ -103,21 +103,23 @@ class RekapHarianService
             ->where('p.status', 'diteruskan')
             ->whereIn('pl.status', self::AKTIF)
             ->where('ip.dibatalkan', false)
-            ->where('p.tanggal', $tanggal);
+            ->whereDate('p.tanggal', $tanggal);
     }
 
     private function itemBayar(int $lapakId, string $tanggal): Builder
     {
         return $this->item($lapakId, $tanggal)->join('pembayaran as b', function ($j) {
             $j->on('b.pesanan_id', '=', 'p.id')
-                ->whereRaw('b.anggota_grup_id <=> ip.anggota_grup_id')
+                ->whereRaw('(b.anggota_grup_id = ip.anggota_grup_id OR (b.anggota_grup_id IS NULL AND ip.anggota_grup_id IS NULL))') // sama dengan <=> MySQL, tapi jalan juga di SQLite (test)
                 ->where('b.status', 'lunas');
         });
     }
 
     private function perJam(int $lapakId, Kantin $kantin, string $tanggal): array
     {
-        $ekspr = 'HOUR(COALESCE(p.diteruskan_pada, p.created_at))';
+        // HOUR() khusus MySQL/MariaDB; SQLite (dipakai php artisan test) memakai strftime.
+        $waktu = 'COALESCE(p.diteruskan_pada, p.created_at)';
+        $ekspr = DB::getDriverName() === 'sqlite' ? "CAST(strftime('%H', {$waktu}) AS INTEGER)" : "HOUR({$waktu})";
         $m = $this->item($lapakId, $tanggal)->groupByRaw($ekspr)
             ->selectRaw("{$ekspr} AS j, COUNT(DISTINCT pl.id) AS n")->pluck('n', 'j');
 

@@ -16,17 +16,14 @@
 @endphp
 
 @section('header')
-<header class="rounded-b-[28px] bg-navy-800 px-4 pb-6 pt-5 text-teks-di-gelap">
-    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-            <a href="{{ $grup ? route('beranda') : route('pesanan.show', $token) }}" class="grid size-10 place-items-center rounded-full bg-white/12" aria-label="Kembali">←</a>
-            <h1 class="text-xl font-extrabold sm:text-2xl">{{ $judul }}</h1>
-        </div>
-        <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5a1d06] px-3 py-1.5 text-xs font-bold text-[#ffb59a]">
-            ⏱ Sisa <span id="hitung-mundur" data-sisa="{{ $sisaDetik }}">{{ sprintf('%02d:%02d', intdiv($sisaDetik, 60), $sisaDetik % 60) }}</span>
-        </span>
-    </div>
-</header>
+    <x-header-pelanggan :judul="$judul" :kembali="$grup ? route('beranda') : route('pesanan.show', $token)"
+        :keterangan="$pesanan->nomor_transaksi . ' · bayar dengan QRIS sebelum waktu habis'">
+        <x-slot:kanan>
+            <span class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5a1d06] px-3 py-1.5 text-xs font-bold text-[#ffb59a]">
+                ⏱ Sisa <span id="hitung-mundur" data-sisa="{{ $sisaDetik }}">{{ sprintf('%02d:%02d', intdiv($sisaDetik, 60), $sisaDetik % 60) }}</span>
+            </span>
+        </x-slot:kanan>
+    </x-header-pelanggan>
 @endsection
 
 @section('konten')

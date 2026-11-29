@@ -31,7 +31,12 @@ class AkunController extends Controller
         ]);
 
         // Cast 'hashed' di model User otomatis meng-hash nilai ini sebelum disimpan.
-        $request->user()->forceFill(['password' => $request->input('password')])->save();
+        // email_verified_at dipakai A-01 (Tugas 1) sebagai tanda "kata sandi sudah diatur sendiri";
+        // null = akun baru / baru di-reset pengelola → tampil "Perlu atur kata sandi".
+        $request->user()->forceFill([
+            'password'          => $request->input('password'),
+            'email_verified_at' => now(),
+        ])->save();
 
         // Token sesi diganti supaya sesi lama (misal yang dicuri) tidak bisa dipakai ulang.
         $request->session()->regenerate();

@@ -91,10 +91,6 @@ class StrukDanRekapTest extends TestCase
 
     public function test_rekap_lintas_lapak_hanya_menghitung_item_lapak_sendiri(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            $this->markTestSkipped('RekapHarianService memakai SQL khusus MySQL/MariaDB (HOUR, <=>). Jalankan test ini di MariaDB.');
-        }
-
         // Pesanan online lintas lapak: Rp15.000 (lapak 2) + Rp4.000 (lapak 5), dibayar QRIS.
         $p = $this->buatPesanan([['Nasi Ayam Goreng', 1], ['Es Teh Manis', 1]]);
         $this->lunas($p);
@@ -122,10 +118,6 @@ class StrukDanRekapTest extends TestCase
 
     public function test_rekap_tanggal_lain_kosong_dan_tanggal_rusak_diabaikan(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            $this->markTestSkipped('RekapHarianService memakai SQL khusus MySQL/MariaDB (HOUR, <=>). Jalankan test ini di MariaDB.');
-        }
-
         $this->jualTunai(['Nasi Ayam Goreng' => 1]);
 
         $this->assertSame(0, $this->get(route('penjual.rekap', ['tanggal' => now()->subDay()->toDateString()]))->assertOk()->viewData('d')['total']);
@@ -159,6 +151,7 @@ class StrukDanRekapTest extends TestCase
         $this->put(route('akun.sandi.ubah'), ['sandi_lama' => $sandiSeeder, 'password' => 'sandibaru123', 'password_confirmation' => 'sandibaru123'])
             ->assertRedirect(route('akun.sandi'));
         $this->assertTrue(Hash::check('sandibaru123', $u->fresh()->password));
+        $this->assertNotNull($u->fresh()->email_verified_at); // A-01 tidak lagi menandai "perlu atur kata sandi"
 
         // Pengelola juga bisa membuka halaman yang sama (layout staf).
         $this->actingAs(User::where('peran', 'pengelola')->first())->get(route('akun.sandi'))->assertOk();

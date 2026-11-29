@@ -34,13 +34,25 @@
 
     {{-- [MAGFIRAH · M-01] Buat / gabung grup --}}
     <div class="mt-4 grid grid-cols-2 gap-3">
-        <a href="{{ $urlBuat }}" class="rounded-2xl bg-navy-800 p-4 text-teks-di-gelap">
-            <p class="text-sm font-bold">Buat grup</p>
-            <p class="text-[11px] text-teks-di-gelap/70">Pesan bareng teman</p>
+        <a href="{{ $urlBuat }}" class="flex flex-col items-start gap-3 rounded-2xl bg-navy-900 p-4 text-teks-di-gelap sm:flex-row sm:items-center">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/12">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/></svg>
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-sm font-bold">Buat grup</span>
+                <span class="block text-[11px] text-teks-di-gelap/70">Pesan bareng teman</span>
+            </span>
+            <span class="hidden text-lg sm:block" aria-hidden="true">›</span>
         </a>
-        <a href="{{ $urlGabung }}" class="rounded-2xl bg-white p-4 ring-1 ring-garis">
-            <p class="text-sm font-bold text-navy-900">Gabung grup</p>
-            <p class="text-[11px] text-teks-sekunder">Gabung ke grup teman kamu</p>
+        <a href="{{ $urlGabung }}" class="flex flex-col items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-garis sm:flex-row sm:items-center">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-isian text-navy-800">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-sm font-bold text-navy-900">Gabung grup</span>
+                <span class="block text-[11px] text-teks-sekunder">Gabung ke grup teman kamu</span>
+            </span>
+            <span class="hidden text-lg text-navy-900 sm:block" aria-hidden="true">›</span>
         </a>
     </div>
 

@@ -102,3 +102,9 @@
   .tgl-btn,.judul .btn{flex:1;justify-content:center}
   .tgl{flex:1}
 }
+/* Rapikan: tabel bisa digeser di layar sempit, nomor struk tidak terlipat, kolom aksi tidak terpotong */
+.trx-tabel{overflow-x:auto}
+.trx table{min-width:760px}
+.trx .mono{white-space:nowrap}
+.trx th,.trx td{padding-left:14px;padding-right:14px}
+.trx td:last-child,.trx th:last-child{padding-right:22px}

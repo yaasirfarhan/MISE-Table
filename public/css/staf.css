@@ -179,3 +179,7 @@ tr.perlu .no{background:none;color:var(--sekunder)}
   .dialog{padding:22px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Rapikan A-01 (lebar 1280px): thumbnail & nama lapak lebih ringkas seperti Figma, supaya kolom tidak saling menimpa */
+.lapak{gap:12px}
+.lapak img,.thumb{width:48px;height:48px;border-radius:12px}
+.lapak b{font-size:1rem}

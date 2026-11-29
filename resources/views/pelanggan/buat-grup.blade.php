@@ -56,7 +56,7 @@
         </div>
 
         <button type="submit" :disabled="kirim"
-                class="mt-5 w-full rounded-xl bg-oranye px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                class="mt-5 w-full rounded-full bg-navy-900 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
             Buat grup
         </button>
     </form>
