@@ -15,7 +15,23 @@
 
     {{-- Kotak kode: selalu tampil supaya pelanggan bisa mencoba kode lain --}}
     <form method="GET" action="{{ route('grup.gabung') }}" class="rounded-2xl bg-white p-4 ring-1 ring-garis">
-        <label for="kode" class="block text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Kode undangan</label>
+        <div class="flex items-center justify-between">
+            <label for="kode" class="block text-[10px] font-bold uppercase tracking-wide text-teks-sekunder">Kode undangan</label>
+            {{-- Pindai QR undangan dengan kamera (butuh HTTPS, misal lewat ngrok, atau localhost) --}}
+            <button type="button" data-buka-kamera class="flex items-center gap-1.5 text-[11px] font-bold text-oranye">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
+                Pindai QR
+            </button>
+        </div>
+
+        <div data-panel-kamera class="mt-3 hidden">
+            <div class="relative aspect-square w-full overflow-hidden rounded-2xl bg-navy-900">
+                <div id="kamera-gabung" class="size-full [&_video]:!h-full [&_video]:!w-full [&_video]:!object-cover [&_canvas]:hidden [&_img]:hidden"></div>
+                <div class="pointer-events-none absolute inset-10 rounded-2xl border-2 border-white/80"></div>
+            </div>
+            <p data-pesan-kamera class="mt-2 text-center text-[11px] text-teks-sekunder">Arahkan kamera ke QR undangan temanmu.</p>
+            <button type="button" data-tutup-kamera class="mt-2 w-full rounded-full bg-isian py-2.5 text-xs font-bold text-navy-900">Tutup kamera</button>
+        </div>
 
         {{-- 6 kotak kode seperti Figma M-06. Dibuat JavaScript dari input asli di bawah;
              tanpa JavaScript, input asli tetap bisa dipakai. --}}
@@ -122,6 +138,55 @@
 
 @push('scripts')
     @include('pelanggan.partials.skrip-data-diri')
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        // Pindai QR undangan. Isi QR adalah tautan /gabung/<KODE> (dibuat M-02); kode 6 karakter saja juga
+        // diterima. Yang diambil hanya KODE-nya, lalu dibuka di situs ini sendiri, jadi QR berisi tautan
+        // situs lain tidak bisa membawa pelanggan keluar (tidak ada open redirect).
+        (() => {
+            const buka = document.querySelector('[data-buka-kamera]');
+            const panel = document.querySelector('[data-panel-kamera]');
+            const pesan = document.querySelector('[data-pesan-kamera]');
+            if (!buka || !panel) return;
+            let pemindai = null;
+
+            const ambilKode = (teks) => {
+                teks = String(teks).trim();
+                try {
+                    const url = new URL(teks);
+                    const m = url.pathname.match(/^\/gabung\/([A-HJ-NP-Z2-9]{6})$/i);
+                    return m ? m[1].toUpperCase() : null;
+                } catch (_) {
+                    return /^[A-HJ-NP-Z2-9]{6}$/i.test(teks) ? teks.toUpperCase() : null;
+                }
+            };
+
+            const tutup = async () => {
+                if (pemindai) { try { await pemindai.stop(); } catch (_) {} pemindai = null; }
+                panel.classList.add('hidden');
+            };
+
+            buka.addEventListener('click', async () => {
+                panel.classList.remove('hidden');
+                if (typeof Html5Qrcode === 'undefined') { pesan.textContent = 'Pemindai belum termuat. Periksa koneksi internet.'; return; }
+                if (!window.isSecureContext) { pesan.textContent = 'Kamera hanya bisa dipakai lewat https (misal tautan ngrok).'; return; }
+                pesan.textContent = 'Arahkan kamera ke QR undangan temanmu.';
+                pemindai = new Html5Qrcode('kamera-gabung');
+                try {
+                    await pemindai.start({ facingMode: 'environment' }, { fps: 10 }, async (teks) => {
+                        const kode = ambilKode(teks);
+                        if (!kode) { pesan.textContent = 'QR ini bukan undangan grup Mise Table.'; return; }
+                        pesan.textContent = 'Kode ' + kode + ' ditemukan...';
+                        await tutup();
+                        location.href = @js(url('/gabung')) + '/' + kode;
+                    });
+                } catch (e) {
+                    pesan.textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau ketik kodenya.';
+                }
+            });
+            document.querySelector('[data-tutup-kamera]').addEventListener('click', tutup);
+        })();
+    </script>
     <script>
         // Ubah input kode menjadi 6 kotak: ketik otomatis pindah kotak, Backspace mundur,
         // tempel (paste) kode langsung terisi, dan formulir terkirim saat 6 karakter lengkap.
