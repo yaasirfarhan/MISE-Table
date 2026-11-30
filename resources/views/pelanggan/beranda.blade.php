@@ -149,6 +149,11 @@
     // [MAGFIRAH · M-01] Komponen Alpine 'beranda': keranjang bawah, tab favorit, pesanan aktif.
     document.addEventListener('alpine:init', () => {
 
+        // Antrean permintaan keranjang. Disimpan di luar data Alpine karena Promise
+        // tidak boleh dibungkus proxy reaktif Alpine.
+        let rantai = Promise.resolve();
+        let antre = 0;
+
         Alpine.data('beranda', (awal) => ({
             jumlah: awal.jumlah,
             total: awal.total,
@@ -156,7 +161,6 @@
             tab: awal.tab,
             pesan: '',
             galat: false,
-            sibuk: false,
 
             init() {
                 if (awal.pesan) this.tampil(awal.pesan, false);
@@ -173,70 +177,73 @@
                 this._timer = setTimeout(() => this.pesan = '', 3000);
             },
 
-            // Kirim 1 porsi ke server. Jumlah dan total diambil dari jawaban server,
-            // bukan dihitung di browser.
-            async tambah(menuId, ev) {
-                if (this.sibuk) return;
-                this.sibuk = true;
-                const tombol = ev?.currentTarget;
-                try {
-                    const res = await fetch(@js(route('keranjang.tambah')), {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                        },
-                        body: JSON.stringify({ menu_id: menuId, jumlah: 1 }),
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) {
-                        this.tampil(data.message || 'Gagal menambahkan ke keranjang.', true);
-                        return;
-                    }
-                    this.terapkan(data, menuId, 'naik');
-                    if (tombol && window.MiseAnimasi) window.MiseAnimasi.terbangKeKeranjang(tombol);
-                    this.tampil(data.pesan, false);
-                } catch (e) {
-                    this.tampil('Koneksi bermasalah. Coba lagi.', true);
-                } finally {
-                    this.sibuk = false;
-                }
+            // Tombol + dan − memakai "optimistic update": angka di layar langsung berubah
+            // saat ditekan (tidak menunggu server), lalu permintaan dikirim di belakang.
+            // Permintaan diantrekan berurutan supaya urutan klik cepat tetap benar.
+            // Setelah antrean kosong, angka disamakan lagi dengan jawaban server (sumber
+            // kebenaran: harga & stok tetap dihitung server). Bila server menolak, angka
+            // dikembalikan seperti semula dan pesan galat ditampilkan.
+            tambah(menuId, ev) {
+                const info = this.info(ev);
+                this.ubahLokal(menuId, +1, info.harga);
+                if (ev?.currentTarget && window.MiseAnimasi) window.MiseAnimasi.terbangKeKeranjang(ev.currentTarget);
+                this.tampil((info.nama || 'Menu') + ' ditambahkan ke keranjang.', false);
+                this.kirim(@js(route('keranjang.tambah')), { menu_id: menuId, jumlah: 1 }, menuId, -1, info.harga);
             },
 
-            // Tombol − : kurangi satu porsi. Sama seperti tambah, angka diambil dari server.
-            async kurangi(menuId) {
-                if (this.sibuk || !(this.qty[menuId] > 0)) return;
-                this.sibuk = true;
-                try {
-                    const res = await fetch(@js(route('keranjang.kurangi')), {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                        },
-                        body: JSON.stringify({ menu_id: menuId }),
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) {
-                        this.tampil(data.message || 'Gagal mengubah keranjang.', true);
-                        return;
-                    }
-                    this.terapkan(data, menuId, 'turun');
-                } catch (e) {
-                    this.tampil('Koneksi bermasalah. Coba lagi.', true);
-                } finally {
-                    this.sibuk = false;
-                }
+            kurangi(menuId, ev) {
+                if (!(this.qty[menuId] > 0)) return;
+                const info = this.info(ev);
+                this.ubahLokal(menuId, -1, info.harga);
+                this.kirim(@js(route('keranjang.kurangi')), { menu_id: menuId }, menuId, +1, info.harga);
             },
 
-            // Simpan jawaban server lalu jalankan animasi angka bergulir di semua kartu menu itu.
-            terapkan(data, menuId, arah) {
-                this.jumlah = data.jumlah_item;
-                this.total = data.total;
-                this.qty = { ...(data.per_menu || {}) };
-                if (window.MiseAnimasi) this.$nextTick(() => window.MiseAnimasi.gulirAngka(menuId, arah));
+            info(ev) {
+                const el = ev?.currentTarget?.closest('.stepper');
+                return { harga: Number(el?.dataset.harga || 0), nama: el?.dataset.nama || '' };
+            },
+
+            ubahLokal(menuId, delta, harga) {
+                const baru = Math.max(0, (this.qty[menuId] || 0) + delta);
+                this.qty = { ...this.qty, [menuId]: baru };
+                this.jumlah = Math.max(0, this.jumlah + delta);
+                this.total = Math.max(0, this.total + delta * harga);
+                if (window.MiseAnimasi) this.$nextTick(() => window.MiseAnimasi.gulirAngka(menuId, delta > 0 ? 'naik' : 'turun'));
+            },
+
+            kirim(url, isi, menuId, deltaBatal, harga) {
+                antre++;
+                rantai = rantai.then(async () => {
+                    try {
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                            },
+                            body: JSON.stringify(isi),
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            this.ubahLokal(menuId, deltaBatal, harga); // batalkan perubahan di layar
+                            this.tampil(data.message || 'Gagal mengubah keranjang.', true);
+                            return;
+                        }
+                        // Samakan dengan server hanya bila tidak ada klik lain yang masih menunggu,
+                        // supaya angka tidak "loncat mundur" saat pengguna menekan cepat.
+                        if (antre === 1) {
+                            this.jumlah = data.jumlah_item;
+                            this.total = data.total;
+                            this.qty = { ...(data.per_menu || {}) };
+                        }
+                    } catch (e) {
+                        this.ubahLokal(menuId, deltaBatal, harga);
+                        this.tampil('Koneksi bermasalah. Coba lagi.', true);
+                    } finally {
+                        antre--;
+                    }
+                });
             },
         }));
     });

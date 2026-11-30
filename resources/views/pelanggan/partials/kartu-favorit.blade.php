@@ -1,5 +1,5 @@
 {{-- [MAGFIRAH · Tugas 2 · M-01] Kartu horizontal untuk daftar Favorit di beranda.
-     Wajib berada di dalam x-data="beranda(...)" karena memakai tambah() dan sibuk. --}}
+     Wajib berada di dalam x-data="beranda(...)" karena memakai tambah() dan kurangi(). --}}
 @php $alasan = $menu->alasan_tidak_bisa; @endphp
 
 <article @class(['kartu-favorit flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-garis', 'opacity-60' => $alasan])>
