@@ -9,7 +9,8 @@
     ];
     $tokenSekarang ??= null;
 @endphp
-<div class="grid gap-3 sm:grid-cols-2">
+{{-- Satu pesanan: kartu selebar penuh. Dua atau lebih: dua kolom di layar lebar. --}}
+<div @class(['grid gap-3', 'sm:grid-cols-2' => $pesananAktif->count() > 1])>
     @foreach ($pesananAktif as $p)
         @php $ini = $p['token'] === $tokenSekarang; @endphp
         <a href="{{ $p['url'] }}" @if ($ini) aria-current="page" @endif
