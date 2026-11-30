@@ -20,17 +20,12 @@
 {{-- [MAGFIRAH · M-01] Wadah komponen Alpine 'beranda' (didefinisikan di bagian scripts bawah) --}}
 <div x-data="beranda(@js($ringkasan + ['pesan' => session('status'), 'tab' => $tabAwal]))">
 
-    {{-- [MAGFIRAH · M-01] Kartu Pesanan aktif. Dibaca dari localStorage; ditulis oleh halaman M-08. --}}
-    <template x-if="pesananAktif">
-        <a :href="pesananAktif.url" class="kartu-aktif mt-4 flex items-center justify-between rounded-2xl bg-white p-4 ring-1 ring-garis">
-            <div>
-                <p class="text-[10px] font-bold uppercase tracking-wide text-oranye">Pesanan aktif</p>
-                <p class="text-sm font-bold text-navy-900"
-                    x-text="pesananAktif.antrean ? 'Antrean #' + pesananAktif.antrean : 'Menunggu pembayaran'"></p>
-            </div>
-            <span class="text-xs font-semibold text-navy-800">Lihat status →</span>
-        </a>
-    </template>
+    {{-- Semua pesanan browser ini yang belum selesai (bukan hanya yang terakhir). --}}
+    @if ($pesananAktif->isNotEmpty())
+        <div class="mt-4">
+            @include('pelanggan.partials.pesanan-aktif')
+        </div>
+    @endif
 
     {{-- Banner animasi: ringkasan cara kerja aplikasi --}}
     @include('pelanggan.partials.hero-animasi')
@@ -154,59 +149,17 @@
     // [MAGFIRAH · M-01] Komponen Alpine 'beranda': keranjang bawah, tab favorit, pesanan aktif.
     document.addEventListener('alpine:init', () => {
 
-        // Kontrak dengan halaman M-08 (status pesanan): M-08 menyimpan
-        //   localStorage['mise.pesananAktif'] = JSON {url:'/pesanan/<token>', antrean:42, disimpan:Date.now()}
-        // Data lebih dari 24 jam atau url di luar /pesanan/ dibuang (cegah tautan palsu).
-        const bacaPesananAktif = () => {
-            try {
-                const d = JSON.parse(localStorage.getItem('mise.pesananAktif') || 'null');
-                if (!d) return null;
-                const umur = Date.now() - Number(d.disimpan || 0);
-                if (typeof d.url !== 'string' || !d.url.startsWith('/pesanan/') || umur > 24 * 3600 * 1000) {
-                    localStorage.removeItem('mise.pesananAktif');
-                    return null;
-                }
-                return d;
-            } catch (e) {
-                return null;
-            }
-        };
-
         Alpine.data('beranda', (awal) => ({
             jumlah: awal.jumlah,
             total: awal.total,
             qty: { ...(awal.per_menu || {}) }, // porsi tiap menu di keranjang: {menu_id: n}
             tab: awal.tab,
-            pesananAktif: null,
             pesan: '',
             galat: false,
             sibuk: false,
 
             init() {
-                this.pesananAktif = bacaPesananAktif();
                 if (awal.pesan) this.tampil(awal.pesan, false);
-                this.periksaPesananAktif();
-            },
-
-            // Kartu "Pesanan aktif" disimpan di browser, jadi bisa basi: pesanan sudah selesai/batal,
-            // atau database di-reset (link jadi 404). Tanyakan ke server; kalau tidak aktif lagi, buang.
-            async periksaPesananAktif() {
-                const d = this.pesananAktif;
-                if (!d) return;
-                try {
-                    const res = await fetch(d.url + '/status', { cache: 'no-store' });
-                    if (res.status === 404) return this.buangPesananAktif();
-                    if (!res.ok) return;
-                    const akar = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('[data-selesai]');
-                    if (!akar || akar.dataset.selesai === '1') return this.buangPesananAktif();
-                    // Perbarui nomor antrean (misal baru lunas setelah kartu disimpan).
-                    this.pesananAktif = { ...d, antrean: akar.dataset.antrean ? Number(akar.dataset.antrean) : null };
-                } catch (e) {}
-            },
-
-            buangPesananAktif() {
-                try { localStorage.removeItem('mise.pesananAktif'); } catch (e) {}
-                this.pesananAktif = null;
             },
 
             rupiah(n) {

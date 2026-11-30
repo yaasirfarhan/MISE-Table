@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\KatalogService;
 use App\Services\KeranjangSolo;
+use App\Services\PesananSaya;
 use App\Services\RatingService;
 use Illuminate\Http\Request;
 
@@ -16,6 +17,7 @@ class KantinController extends Controller
         KatalogService $katalog,
         RatingService $rating,
         KeranjangSolo $keranjang,
+        PesananSaya $pesananSaya,
     ) {
         $lapakAktifId = $request->integer('lapak') ?: null;
         $kantin = $katalog->kantin();
@@ -33,6 +35,7 @@ class KantinController extends Controller
             'palingLaris' => $palingLaris,
             'ratingTerbaik' => $ratingTerbaik,
             'ringkasan' => $keranjang->ringkasan(),
+            'pesananAktif' => $pesananSaya->aktif(),
         ]);
     }
 }

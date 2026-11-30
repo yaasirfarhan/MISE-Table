@@ -10,6 +10,7 @@ use App\Services\Grup\GrupService;
 use App\Services\Grup\SplitBillService;
 use App\Services\Pembayaran\PembayaranQris;
 use App\Services\Pembayaran\PenyelesaianPesanan;
+use App\Services\PesananSaya;
 use App\Support\QrSvg;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -37,6 +38,7 @@ class PembayaranController extends Controller
     public function show(Request $request, string $token)
     {
         $pesanan = $this->pesanan($token);
+        app(PesananSaya::class)->ingat($token); // muncul di daftar "Pesanan aktif" beranda
         $this->penyelesaian->selesaikan($pesanan); // batas lewat → putuskan dulu
         $pesanan->refresh();
 

@@ -12,9 +12,16 @@
 <div x-data="statusPesanan({
         selesai: @js($selesai),
         urlStatus: @js(route('pesanan.status', $token)),
-        path: @js(route('pesanan.show', $token, false)),
         selang: 5000
      })" @class(['mt-4 pb-10', 'mx-auto max-w-xl' => $bagian->count() <= 1])>
+
+    {{-- Pelanggan dengan lebih dari satu pesanan bisa berpindah di antaranya. --}}
+    @if ($pesananAktif->count() > 1 || ($pesananAktif->isNotEmpty() && $pesananAktif->first()['token'] !== $token))
+        <section class="mb-4" aria-label="Pesananmu yang belum selesai">
+            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-teks-sekunder">Pesananmu yang belum selesai</p>
+            @include('pelanggan.partials.pesanan-aktif', ['tokenSekarang' => $token])
+        </section>
+    @endif
 
     {{-- [MAGFIRAH · M-08] Wadah yang isinya diganti polling. Alamat halaman tidak berubah. --}}
     <div id="status-pesanan" x-ref="wadah">
@@ -34,7 +41,6 @@
     //  - hanya mengganti isi #status-pesanan; halaman tidak pernah berpindah
     //  - dilewati saat tab tidak dilihat; berhenti saat semua bagian selesai/batal
     //  - bila fetch gagal, isi lama (termasuk QR) tetap tampil
-    //  - menulis localStorage['mise.pesananAktif'] untuk kartu "Pesanan aktif" di beranda
     document.addEventListener('alpine:init', () => {
         Alpine.data('statusPesanan', (cfg) => ({
             tanda: null,
@@ -87,30 +93,10 @@
                     if (ket && root.dataset.keterangan) ket.textContent = root.dataset.keterangan;
                 }
 
-                this.simpanAktif(root);
-
                 if (root.dataset.selesai === '1') {
                     this.berhenti = true;
                     clearInterval(this.timer);
                 }
-            },
-
-            // Kontrak dengan beranda: {url:'/pesanan/<token>', antrean:<angka|null>, disimpan:<ms>}
-            simpanAktif(root) {
-                try {
-                    const kunci = 'mise.pesananAktif';
-                    if (root.dataset.selesai === '1') {
-                        // Hapus hanya bila yang tersimpan memang pesanan ini (jangan hapus pesanan aktif lain).
-                        const d = JSON.parse(localStorage.getItem(kunci) || 'null');
-                        if (d && d.url === cfg.path) localStorage.removeItem(kunci);
-                        return;
-                    }
-                    localStorage.setItem(kunci, JSON.stringify({
-                        url: cfg.path,
-                        antrean: root.dataset.antrean ? Number(root.dataset.antrean) : null,
-                        disimpan: Date.now(),
-                    }));
-                } catch (e) {}
             },
         }));
     });

@@ -195,4 +195,42 @@ class StatusPesananTest extends TestCase
 
         $this->get($url)->assertStatus(429);
     }
+
+    public function test_semua_pesanan_belum_selesai_di_browser_ini_tampil(): void
+    {
+        $satu = $this->buatPesanan([['Nasi Ayam Goreng', 1]], 'Fahry');
+        $dua = $this->buatPesanan([['Es Teh Manis', 1]], 'Fahry');
+        $this->lunas($satu);
+        $this->lunas($dua);
+        $nomorSatu = DB::table('pesanan')->where('id', $satu->id)->value('nomor_antrean');
+        $nomorDua = DB::table('pesanan')->where('id', $dua->id)->value('nomor_antrean');
+
+        // Kedua halaman pesanan pernah dibuka dari browser yang sama.
+        $this->get(route('pesanan.show', $satu->token_akses))->assertOk();
+        $this->get(route('pesanan.show', $dua->token_akses))->assertOk()
+            ->assertSee('Pesananmu yang belum selesai')
+            ->assertSee('Antrean #'.$nomorSatu)
+            ->assertSee(route('pesanan.show', $satu->token_akses), false);
+
+        // Beranda menampilkan keduanya, bukan hanya yang terakhir.
+        $this->get(route('beranda'))->assertOk()
+            ->assertSee('Antrean #'.$nomorSatu)
+            ->assertSee('Antrean #'.$nomorDua);
+
+        // Pesanan yang sudah diambil hilang dari daftar.
+        $this->selesaikan($satu, 2);
+        $this->get(route('beranda'))->assertOk()
+            ->assertDontSee('Antrean #'.$nomorSatu)
+            ->assertSee('Antrean #'.$nomorDua);
+    }
+
+    public function test_pesanan_dari_browser_lain_tidak_ikut_tampil(): void
+    {
+        $orangLain = $this->buatPesanan([['Nasi Ayam Goreng', 1]], 'Orang lain');
+        $this->lunas($orangLain);
+        $nomor = DB::table('pesanan')->where('id', $orangLain->id)->value('nomor_antrean');
+
+        // Browser ini belum pernah membuka pesanan tersebut.
+        $this->get(route('beranda'))->assertOk()->assertDontSee('Antrean #'.$nomor);
+    }
 }
